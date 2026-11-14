@@ -41,6 +41,28 @@ const SPRITE_CONFIG = Object.assign({
     services: '/services/', labs: '/labs/', shop: '/shop/',
     work: '/work/', contact: '/contact/',
   },
+
+  /* The built-in offline engine answers as Beben Design. A different site
+     sets this to false so the widget never speaks another site's copy.
+     Unreachable-brain replies then use offlineText below. */
+  offline: true,
+  offlineText: '',
+
+  /* First message shown in an empty conversation. Empty keeps the default. */
+  greeting: '',
+
+  /* Quick chips offered in an empty conversation. Null keeps the built-in
+     page-aware Beben set. A plain array replaces it on every page. */
+  chips: null,
+
+  /* Rotating launcher lines. Null keeps the built-in set; the first entry is
+     also the initial label. */
+  pillTexts: null,
+
+  /* Extra external origins the chat may link to, e.g.
+     ['https://github.com/luishowin', 'https://luishowin.github.io'].
+     Match is by prefix and must end at a path, query or fragment boundary. */
+  linkHosts: [],
 }, window.SPRITE_CONFIG || {});
 
 /* ─────────────────────────────────────────────
@@ -867,13 +889,15 @@ const SpriteChat = (() => {
 
   const HISTORY_KEY = 'sprite-history-v1';
 
-  const pillTexts = [
-    'Hello there, need help?',
-    'Ask me anything.',
-    'I know this site well.',
-    'Curious? Click me.',
-    'Need directions?',
-  ];
+  const pillTexts = (Array.isArray(SPRITE_CONFIG.pillTexts) && SPRITE_CONFIG.pillTexts.length)
+    ? SPRITE_CONFIG.pillTexts.slice()
+    : [
+      'Hello there, need help?',
+      'Ask me anything.',
+      'I know this site well.',
+      'Curious? Click me.',
+      'Need directions?',
+    ];
 
   const icons = {
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0014 0v-1"/><path d="M12 18v3M8 21h8"/></svg>',
@@ -885,7 +909,7 @@ const SpriteChat = (() => {
     '<button type="button" class="sprite-pill" id="spritePill" onclick="SpriteChat.open()"' +
       ' aria-label="Open the Sprite chat assistant" aria-expanded="false" aria-controls="spritePanel">' +
       '<div class="sprite-character" data-emotion="neutral" aria-hidden="true"></div>' +
-      '<span class="pill-text">Hello there, need help?</span>' +
+      '<span class="pill-text">' + escapeHtml(pillTexts[0]) + '</span>' +
     '</button>' +
     '<div class="sprite-panel" id="spritePanel" role="dialog" aria-label="Chat with Sprite">' +
       '<div class="panel-header">' +
@@ -967,6 +991,9 @@ const SpriteChat = (() => {
   }
 
   function pageChips() {
+    if (Array.isArray(SPRITE_CONFIG.chips) && SPRITE_CONFIG.chips.length) {
+      return SPRITE_CONFIG.chips.slice();
+    }
     var p = window.location.pathname;
     if (p.indexOf('/services') === 0) return ["What's the process?", 'Pricing', 'Start a project'];
     if (p.indexOf('/shop') === 0) return ['When does the shop open?', "What's coming?", 'Services'];
@@ -1217,6 +1244,13 @@ const SpriteChat = (() => {
     });
     input.addEventListener('input', autoGrow);
 
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && isOpen) {
+        e.preventDefault();
+        close();
+      }
+    });
+
     var chatArea = document.getElementById('chatArea');
     if (chatArea) chatArea.addEventListener('scroll', updateChatFade, { passive: true });
     window.addEventListener('resize', updateChatFade);
@@ -1297,7 +1331,11 @@ const SpriteChat = (() => {
         SpriteChat.setEmotion('happy', { duration: SPRITE_CONFIG.ui.open, force: true });
       } else {
         SpriteChat.setEmotion('smiling', { duration: SPRITE_CONFIG.ui.greeting, force: true });
-        addMessage("Hey there! I'm Sprite, your little guide around this site. Ask me anything or pick a topic below!", 'sprite', true);
+        addMessage(
+          SPRITE_CONFIG.greeting ||
+            "Hey there! I'm Sprite, your little guide around this site. Ask me anything or pick a topic below!",
+          'sprite', true
+        );
         showChips(pageChips());
       }
     }
@@ -1315,6 +1353,7 @@ const SpriteChat = (() => {
   function close() {
     isOpen = false;
     var panel = document.getElementById('spritePanel');
+    var restoreFocus = Boolean(panel && panel.contains(document.activeElement));
     if (panel) panel.classList.remove('open');
     var launcher = document.getElementById('spritePill');
     if (launcher) launcher.setAttribute('aria-expanded', 'false');
@@ -1324,7 +1363,7 @@ const SpriteChat = (() => {
       if (!launcher) return;
       launcher.classList.remove('hidden');
       launcher.classList.add('visible');
-      if (document.activeElement === document.body) launcher.focus();
+      if (restoreFocus || document.activeElement === document.body) launcher.focus();
     }, 300);
   }
 
@@ -1350,11 +1389,25 @@ const SpriteChat = (() => {
 
   function isAllowedUrl(url) {
     if (/^\//.test(url)) return true;
+    if (/^#[\w-]*$/.test(url)) return true;
     if (/^https:\/\/(www\.)?beben\.design(\/|$)/i.test(url)) return true;
     if (/^https:\/\/wa\.me\/\d+$/i.test(url)) return true;
     if (/^mailto:[^\s"<>]+$/i.test(url)) return true;
     if (/^tel:\+?[\d\s]+$/i.test(url)) return true;
+    var hosts = SPRITE_CONFIG.linkHosts || [];
+    for (var i = 0; i < hosts.length; i++) {
+      var host = String(hosts[i]).replace(/\/+$/, '');
+      if (!host) continue;
+      if (url.indexOf(host) !== 0) continue;
+      var next = url.charAt(host.length);
+      if (!next || next === '/' || next === '?' || next === '#') return true;
+    }
     return false;
+  }
+
+  function isExternalUrl(url) {
+    if (!/^https?:\/\//i.test(url)) return false;
+    return url.indexOf(window.location.origin + '/') !== 0;
   }
 
   function renderInline(text) {
@@ -1362,7 +1415,7 @@ const SpriteChat = (() => {
 
     text = text.replace(/\[([^\]]{1,80})\]\(([^)\s]{1,200})\)/g, function (m, label, url) {
       if (!isAllowedUrl(url)) return label;
-      var external = /^https:\/\/wa\.me/i.test(url);
+      var external = isExternalUrl(url);
       return '<a class="nav-link-inline" href="' + url + '"' +
         (external ? ' target="_blank" rel="noopener"' : '') + '>' + label + '</a>';
     });
@@ -1481,6 +1534,22 @@ const SpriteChat = (() => {
     var delay = 800 + Math.random() * 700;
     setTimeout(function () {
       hideTyping();
+      /* A site that is not Beben must never receive Beben's dialogue set.
+         When its brain is unreachable, say so plainly instead. */
+      if (SPRITE_CONFIG.offline === false) {
+        var offlineText = SPRITE_CONFIG.offlineText ||
+          "I can't reach my brain right now, but the site itself still works. Try again in a moment.";
+        SpriteChat.setEmotion('sad', { duration: SPRITE_CONFIG.ui.sad });
+        addMessage(offlineText, 'sprite', true);
+        pushHistory('assistant', offlineText.replace(/<[^>]*>/g, ''));
+        if (Array.isArray(SPRITE_CONFIG.chips) && SPRITE_CONFIG.chips.length) {
+          showChips(SPRITE_CONFIG.chips);
+        } else {
+          var offlineChips = document.getElementById('quickChips');
+          if (offlineChips) offlineChips.innerHTML = '';
+        }
+        return;
+      }
       var response = getResponse(text);
       var emotion = response.emotion || 'smiling';
       var duration = emotion === 'excited' ? SPRITE_CONFIG.ui.excited : emotion === 'sad' ? SPRITE_CONFIG.ui.sad : SPRITE_CONFIG.ui.default;

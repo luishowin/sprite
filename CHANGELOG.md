@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Added `offline`, `offlineText`, `greeting`, `chips`, `pillTexts` and
+  `linkHosts` configuration so the widget can serve a site other than
+  beben.design without inheriting its dialogue, chips or link allowlist.
+- `offline: false` replies with `offlineText` when the Worker is unreachable,
+  instead of falling back to the Beben dialogue set.
+- `Escape` closes the panel and returns focus to the launcher.
+- External links in replies open in a new tab.
 - Removed the TTS button. Browser speech synthesis remains behind the scenes
   but has no UI until a good free voice model is selected.
 - Removed all interactive yellow highlights from the widget chrome; the face

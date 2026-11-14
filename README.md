@@ -54,6 +54,41 @@ To use the live brain, define the configuration before the script:
 `SPRITE_CONFIG` defaults to the Beben proxy. Set `apiUrl` to `''` for a fully
 offline, pattern-matching Sprite.
 
+### Using Sprite on another site
+
+The built-in offline dialogue, page chips and launcher lines are written for
+beben.design. A different site should replace them rather than inherit them:
+
+```html
+<script>
+  window.SPRITE_CONFIG = {
+    apiUrl: 'https://your-worker.example.workers.dev',
+    offline: false,                 // never answer with Beben copy
+    offlineText: 'My brain is unreachable right now. The site still works.',
+    greeting: 'Hi. I can explain this project, the prototypes and how to help.',
+    chips: ['What is this?', 'Show me the prototypes', 'How can I help?'],
+    pillTexts: ['Ask about the project', 'Need a pointer?'],
+    sections: { support: '#011-support' },
+    linkHosts: ['https://github.com/luishowin', 'https://luishowin.github.io'],
+  };
+</script>
+<script src="sprite.js"></script>
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `apiUrl` | Beben proxy | Worker endpoint. Empty means offline. |
+| `offline` | `true` | `false` disables Beben's offline dialogue set and replies with `offlineText` when the brain is unreachable. |
+| `offlineText` | generic sentence | Plain reply (limited inline HTML) used when `offline` is `false`. |
+| `greeting` | generic greeting | First message in an empty conversation. |
+| `chips` | page-aware Beben set | Array of quick chips used on every page. |
+| `pillTexts` | five Beben lines | Rotating launcher labels; the first is shown initially. |
+| `sections` | Beben paths | Named paths for the offline engine and `navigateTo()`. |
+| `linkHosts` | none | Extra external origins the chat may link to, matched by prefix. |
+
+`Escape` closes the panel and returns focus to the launcher. External links
+open in a new tab.
+
 ## Design
 
 The visual language comes from the Figma exports in `design/figma/`:
