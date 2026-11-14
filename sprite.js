@@ -1539,6 +1539,7 @@ const SpriteChat = (() => {
       if (SPRITE_CONFIG.offline === false) {
         var offlineText = SPRITE_CONFIG.offlineText ||
           "I can't reach my brain right now, but the site itself still works. Try again in a moment.";
+        setStatus('offline');
         SpriteChat.setEmotion('sad', { duration: SPRITE_CONFIG.ui.sad });
         addMessage(offlineText, 'sprite', true);
         pushHistory('assistant', offlineText.replace(/<[^>]*>/g, ''));
@@ -1585,6 +1586,7 @@ const SpriteChat = (() => {
         var reply = (data && data.reply) ? String(data.reply).trim() : '';
         if (!reply) throw new Error('empty reply');
         hideTyping();
+        setStatus('online');
         var emotion = SpriteEmotion.isEmotion(data.emotion) ? SpriteEmotion.normalize(data.emotion) : 'smiling';
         SpriteChat.setEmotion(emotion, { duration: SPRITE_CONFIG.ui.reply, force: true });
         addMessage(renderSpriteText(reply), 'sprite', true);
