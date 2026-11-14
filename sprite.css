@@ -283,6 +283,18 @@
 
 #sprite-widget .sprite-pill.hidden { display: none; }
 
+/* Announce the pill's purpose without changing its visible rotating label.
+   Keeping it as text means the accessible name always contains the label,
+   which an aria-label would replace. */
+#sprite-widget .sprite-pill .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 #sprite-widget .sprite-pill .sprite-character {
   width: 36px;
   height: 36px;

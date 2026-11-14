@@ -907,9 +907,10 @@ const SpriteChat = (() => {
 
   const WIDGET_HTML =
     '<button type="button" class="sprite-pill" id="spritePill" onclick="SpriteChat.open()"' +
-      ' aria-label="Open the Sprite chat assistant" aria-expanded="false" aria-controls="spritePanel">' +
+      ' aria-expanded="false" aria-controls="spritePanel">' +
       '<div class="sprite-character" data-emotion="neutral" aria-hidden="true"></div>' +
       '<span class="pill-text">' + escapeHtml(pillTexts[0]) + '</span>' +
+      '<span class="visually-hidden">. Open the chat assistant</span>' +
     '</button>' +
     '<div class="sprite-panel" id="spritePanel" role="dialog" aria-label="Chat with Sprite">' +
       '<div class="panel-header">' +
