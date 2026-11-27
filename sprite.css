@@ -12,7 +12,7 @@
    ───────────────────────────────────────────── */
 
 .sprite-character {
-  --sprite-face: #FFBF00;
+  --sprite-face: #c6c8cb;
   --sprite-ink: #000000;
   --sprite-transition: 260ms;
   --sprite-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -30,14 +30,6 @@
   --eye-r-sy: 1;
   --eye-r-rot: 0deg;
   --eye-r-opacity: 1;
-
-  --mouth-dx: 0px;
-  --mouth-dy: 0px;
-  --mouth-sx: 0.55;
-  --mouth-sy: 0.1;
-  --mouth-rot: 0deg;
-  --mouth-stroke: 2.4;
-  --mouth-opacity: 1;
 
   --head-tilt: 0deg;
   --head-y: 0px;
@@ -82,11 +74,9 @@
   overflow: visible;
 }
 
-.sprite-character .sprite-head {
-  fill: var(--sprite-face);
-}
-
 .sprite-character .sprite-eye {
+  fill: var(--sprite-ink);
+  color: var(--sprite-ink);
   transform-origin: 0 0;
   transform:
     translate(
@@ -118,30 +108,6 @@
   opacity: var(--eye-r-opacity);
 }
 
-.sprite-character .sprite-eye-shape {
-  fill: var(--sprite-ink);
-}
-
-.sprite-character .sprite-mouth {
-  transform-origin: 0 0;
-  transform:
-    translate(var(--mouth-dx), var(--mouth-dy))
-    rotate(var(--mouth-rot))
-    scale(var(--mouth-sx), var(--mouth-sy));
-  opacity: var(--mouth-opacity);
-  transition:
-    transform var(--sprite-transition) var(--sprite-ease),
-    opacity var(--sprite-transition) var(--sprite-ease);
-}
-
-.sprite-character .sprite-mouth-arc {
-  fill: none;
-  stroke: var(--sprite-ink);
-  stroke-width: var(--mouth-stroke);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .sprite-character.is-blinking {
   --blink-w: 1.3;
   --blink-h: 0.08;
@@ -151,11 +117,16 @@
   transition-duration: 90ms;
 }
 
-.sprite-character.is-talking .sprite-mouth-talk {
-  animation: spriteTalk 300ms ease-in-out infinite alternate;
+.sprite-character .sprite-voice,
+.sprite-character.is-talking .sprite-accent {
+  display: none;
 }
 
-.sprite-character[data-emotion="sleeping"] .sprite-bounce {
+.sprite-character.is-talking .sprite-voice {
+  display: inline;
+}
+
+.sprite-character[data-emotion="sleep"] .sprite-bounce {
   animation: spriteBreathe 4.2s ease-in-out infinite;
 }
 
@@ -194,11 +165,6 @@
 @keyframes spriteBreathe {
   0%, 100% { transform: translateY(0) scale(1, 1); }
   50% { transform: translateY(0.6%) scale(1.008, 1.018); }
-}
-
-@keyframes spriteTalk {
-  from { transform: scaleY(0.72); }
-  to { transform: scaleY(1.14); }
 }
 
 /* ─────────────────────────────────────────────

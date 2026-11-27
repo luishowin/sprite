@@ -1,6 +1,6 @@
 # Sprite
 
-Sprite is a small, expressive yellow character who guides visitors around a
+Sprite is a small, expressive white character who guides visitors around a
 site. This repository is the standalone home of her face, motion system, chat
 widget and Cloudflare proxy. It is the source of truth; the copy at
 [beben.design](https://beben.design) is a vendored build.
@@ -9,7 +9,7 @@ widget and Cloudflare proxy. It is the source of truth; the copy at
 - No runtime dependencies
 - One `sprite.css` and one `sprite.js`
 - SVG face, CSS transforms, small amount of vanilla JavaScript
-- Twelve expressions, idle behaviour, blinking, sleeping and reduced-motion support
+- 32 expressions, idle behaviour, blinking, sleeping and reduced-motion support
 
 ## Demo
 
@@ -22,9 +22,9 @@ python3 -m http.server 8130
 # http://127.0.0.1:8130/
 ```
 
-The demo is the character workbench. It contains the twelve-state sheet, the
+The demo is the character workbench. It contains the 32-state sheet, the
 live widget, animation playback, idle timing controls, reduced-motion emulation
-and the independent eye and mouth geometry sliders.
+and the independent eye geometry sliders.
 
 The demo runs offline. It sets `apiUrl` to an empty string before loading the
 widget. The real site points the same file at its Worker.
@@ -100,7 +100,7 @@ The visual language comes from the Figma exports in `design/figma/`:
 | Sprite bubble | `#212121` |
 | User bubble | `#424242` |
 | Border | `#2A2A2A` |
-| Face | `#FFBF00` |
+| Face | White to `#C6C8CB` |
 | Ink | `#000000` |
 | Online | `#27C45E` |
 | Type | IBM Plex Mono |
@@ -108,14 +108,8 @@ The visual language comes from the Figma exports in `design/figma/`:
 | Pill | 57px high, 999px radius |
 | Avatar | 36px |
 
-The face is deliberately simple: one circular head, two vertical pill eyes and
-one small mouth. There is no nose, hair, body or permanent eyebrow. Expression
-comes from eye height, width, position, rotation and opacity, plus the mouth
-curve and a little body movement.
-
-The eye geometry is controlled by CSS custom properties. Each eye can be moved
-and scaled independently. The mouth uses one curved SVG path; negative vertical
-scale turns the smile into a frown.
+The face combines a shaded circular head, tilted eyes and expression-specific
+SVG accents. CSS custom properties move and scale each eye independently.
 
 ## Emotion API
 
@@ -135,11 +129,13 @@ Options:
 
 Supported identifiers:
 
-`neutral`, `looking-around`, `excited`, `happy`, `smug-proud`, `smiling`,
-`sad`, `suspicious`, `confused`, `curious`, `unimpressed`, `sleeping`.
+`neutral`, `curious`, `thinking`, `understanding`, `happy`, `excited`, `surprised`, `realized`,
+`acknowledging`, `working`, `processing`, `typing`, `searching`, `reading`, `tools`, `writing-creating`,
+`listening`, `speaking`, `happy-closed`, `content`, `focused`, `determined`, `concerned`, `confused`,
+`unsure`, `tired`, `sleep`, `error`, `warn`, `success`, `love-like`, `idle-blink`.
 
-Legacy names are aliased: `idle`, `waving`, `dancing`, `surprised`, `thinking`,
-`guessing`, `bored`, `angry` and `talking`.
+`looking-around` remains available as an animated idle state. Earlier emotion
+names such as `smiling`, `smug-proud` and `sleeping` are accepted as aliases.
 
 Other controller methods:
 
@@ -241,12 +237,9 @@ Add one entry to `EMOTIONS` in `sprite.js`:
 'my-expression': {
   priority: 14,
   duration: 3000,
-  head: -2,                       // degrees
-  eyes: {
-    left:  { x: 0, y: 0, w: 1,   h: 0.9, rot: -4, opacity: 1 },
-    right: { x: 1, y: -1, w: 1.1, h: 1.1, rot: 4, opacity: 1 }
-  },
-  mouth: { x: 1, y: 0, w: 0.7, h: 0.5, rot: -4, stroke: 2.6, opacity: 1 }
+  tilt: -2,         // degrees
+  eyes: 'smile',    // shape from EYES
+  accent: 'note'    // artwork from ACCENTS
 }
 ```
 

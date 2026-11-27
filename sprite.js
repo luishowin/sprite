@@ -95,184 +95,116 @@ const SpriteEmotion = (() => {
   }, SPRITE_CONFIG.idle || {});
 
   const LEGACY = {
-    idle: 'neutral',
-    waving: 'smiling',
-    dancing: 'excited',
-    surprised: 'curious',
-    thinking: 'curious',
-    guessing: 'confused',
-    bored: 'unimpressed',
-    angry: 'sad',
-    talking: 'smiling',
+    idle: 'neutral', waving: 'acknowledging', dancing: 'excited', guessing: 'confused',
+    bored: 'unsure', angry: 'determined', talking: 'speaking', smiling: 'happy-closed',
+    'smug-proud': 'content', sad: 'concerned', suspicious: 'focused',
+    unimpressed: 'unsure', sleeping: 'sleep',
   };
 
-  const eye = (overrides) => Object.assign({
-    x: 0, y: 0, w: 1, h: 1, rot: 0, opacity: 1,
-  }, overrides || {});
-
-  const mouth = (overrides) => Object.assign({
-    x: 0, y: 0, w: 0.55, h: 0.1, rot: 0, stroke: 2.4, opacity: 1,
-  }, overrides || {});
-
-  const NEUTRAL = {
-    priority: 1,
-    persistent: true,
-    head: 0,
-    eyes: { left: eye(), right: eye() },
-    mouth: mouth(),
-  };
-
+  // Sheet order also defines the public picker order. Accents use local
+  // 24-unit icon coordinates, positioned independently of the blinking eyes.
   const EMOTIONS = {
-    neutral: NEUTRAL,
-
-    'looking-around': {
-      priority: 2,
-      duration: 3000,
-      persistent: false,
-      head: 0,
-      eyes: { left: eye(), right: eye() },
-      mouth: mouth(),
-    },
-
-    excited: {
-      priority: 24,
-      duration: 1800,
-      head: 0,
-      reaction: 'excited',
-      eyes: {
-        left: eye({ y: -1, w: 1.12, h: 1.12, rot: -2 }),
-        right: eye({ y: -1, w: 1.12, h: 1.12, rot: 2 }),
-      },
-      mouth: mouth({ y: -0.5, w: 1.3, h: 1.3, stroke: 3.2 }),
-    },
-
-    happy: {
-      priority: 18,
-      duration: 2200,
-      head: 0,
-      reaction: 'happy',
-      eyes: {
-        left: eye({ y: -0.5, w: 1.05, h: 1.06 }),
-        right: eye({ y: -0.5, w: 1.05, h: 1.06 }),
-      },
-      mouth: mouth({ w: 1.08, h: 0.72, stroke: 2.8 }),
-    },
-
-    'smug-proud': {
-      priority: 20,
-      duration: 3200,
-      head: -3,
-      reaction: 'proud',
-      eyes: {
-        left: eye({ h: 0.78, rot: 5 }),
-        right: eye({ y: -1.5, h: 1.04, rot: -4 }),
-      },
-      mouth: mouth({ x: 2, w: 1.05, h: 0.56, rot: -10, stroke: 2.7 }),
-    },
-
-    smiling: {
-      priority: 10,
-      duration: 2200,
-      head: 0,
-      eyes: {
-        left: eye({ h: 0.96 }),
-        right: eye({ h: 0.96 }),
-      },
-      mouth: mouth({ w: 0.85, h: 0.48, stroke: 2.5 }),
-    },
-
-    sad: {
-      priority: 20,
-      duration: 5000,
-      head: -2,
-      eyes: {
-        left: eye({ y: 2, h: 0.78, rot: 7 }),
-        right: eye({ y: 2, h: 0.78, rot: -7 }),
-      },
-      mouth: mouth({ y: 1, w: 0.82, h: -0.62, stroke: 2.6 }),
-    },
-
-    suspicious: {
-      priority: 16,
-      duration: 4000,
-      head: 1.5,
-      eyes: {
-        left: eye({ h: 1, rot: -3 }),
-        right: eye({ x: 1.5, y: 2, h: 0.55, rot: 10 }),
-      },
-      mouth: mouth({ x: 2, w: 0.85, h: 0.4, rot: -10, stroke: 2.6 }),
-    },
-
-    confused: {
-      priority: 14,
-      duration: 3500,
-      head: -5,
-      eyes: {
-        left: eye({ y: -1.5, h: 1.08, rot: -6 }),
-        right: eye({ y: 2, h: 0.82, rot: 8 }),
-      },
-      mouth: mouth({ x: -1.5, w: 0.5, h: 0.32, rot: 8, stroke: 2.5 }),
-    },
-
-    curious: {
-      priority: 14,
-      duration: 3000,
-      head: 3,
-      eyes: {
-        left: eye({ y: -1, h: 1.06, rot: -2 }),
-        right: eye({ y: 1, h: 1.02, rot: 2 }),
-      },
-      mouth: mouth({ x: 0.8, w: 0.42, h: 0.42, rot: -3, stroke: 2.4 }),
-    },
-
-    unimpressed: {
-      priority: 12,
-      duration: 3000,
-      head: 0,
-      eyes: {
-        left: eye({ y: 1.5, w: 1.02, h: 0.58 }),
-        right: eye({ y: 1.5, w: 1.02, h: 0.58 }),
-      },
-      mouth: mouth({ w: 0.9, h: 0.08, stroke: 2.6 }),
-    },
-
-    sleeping: {
-      priority: 0,
-      persistent: true,
-      head: 3,
-      eyes: {
-        left: eye({ y: 1.5, w: 1.28, h: 0.12, opacity: 0.9 }),
-        right: eye({ y: 1.5, w: 1.28, h: 0.12, opacity: 0.9 }),
-      },
-      mouth: mouth({ w: 0.72, h: 0.12, stroke: 2.3 }),
-    },
+    neutral: { priority: 1, persistent: true },
+    curious: { accent: 'question', tilt: -5, duration: 3000 },
+    thinking: { accent: 'ellipsis' },
+    understanding: { eyes: 'smile' },
+    happy: { eyes: 'smile', accent: 'rays', priority: 18, reaction: 'happy' },
+    excited: { eyes: 'smile', accent: 'rays', size: 1.28, priority: 24, reaction: 'excited', duration: 1800 },
+    surprised: { accent: 'exclamation' },
+    realized: { accent: 'bulb' },
+    acknowledging: { accent: 'wave' },
+    working: { accent: 'progress' },
+    processing: { eyes: 'dash', accent: 'dots' },
+    typing: { accent: 'dashes' },
+    searching: { accent: 'search' },
+    reading: { accent: 'book', x: 39, size: 1.25 },
+    tools: { accent: 'gear' },
+    'writing-creating': { accent: 'pencil' },
+    listening: { accent: 'sound' },
+    speaking: { accent: 'bubble' },
+    'happy-closed': { eyes: 'closed-smile', priority: 10 },
+    content: { eyes: 'smile', accent: 'note', reaction: 'proud', priority: 20, duration: 3200 },
+    focused: { eyes: 'focus', priority: 16, duration: 4000 },
+    determined: { eyes: 'determined' },
+    concerned: { eyes: 'concern', priority: 20, duration: 5000 },
+    confused: { accent: 'question', tilt: 5, duration: 3500 },
+    unsure: { eyes: 'unsure', accent: 'lowDots', priority: 12, duration: 3000 },
+    tired: { eyes: 'tired', accent: 'zzz' },
+    sleep: { eyes: 'sleep', accent: 'zz', persistent: true, priority: 0 },
+    error: { eyes: 'cross', accent: 'alarm' },
+    warn: { accent: 'warn' },
+    success: { eyes: 'smile', accent: 'check' },
+    'love-like': { eyes: 'heart', accent: 'heart' },
+    'idle-blink': { right: 'dash', accent: 'tick' },
   };
+  const LOOK = { priority: 2, duration: 3000 };
+  const HEART = 'M0 8C-16 -1 -7 -13 0 -6C8 -14 16 -2 0 8Z';
+  const EYES = {
+    open: '<rect x="-6.7" y="-12" width="13.4" height="24" rx="6.5"/>',
+    smile: '<path d="M-8 3Q0 -10 8 2" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>',
+    'closed-smile': '<path d="M-7 3Q0 -12 7 1" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>',
+    dash: '<rect x="-8" y="-3.7" width="16" height="7.4" rx="3.7"/>',
+    focus: '<path d="M-8 -5L7 -1V4Q4 13 -3 9Q-7 8 -8 -5Z"/>',
+    determined: '<path d="M-9 -7L8 -1L6 7Q-1 15 -6 6Z"/>',
+    concern: '<path d="M-7 -5L6 -8L7 3Q6 12 -1 10Q-8 9 -7 -5Z"/>',
+    unsure: '<path d="M-8 -3H8V0H6V5Q0 13 -6 5V0H-8Z"/>',
+    tired: '<path d="M-8 1Q0 3 7 -1Q7 7 -2 7Q-10 7 -8 1Z"/>',
+    sleep: '<path d="M-8 0Q0 11 8 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
+    cross: '<path d="M-5 -5L5 5M-5 5L5 -5" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
+    heart: `<path d="${HEART}"/>`,
+  };
+  const blue = '#88c7e9';
+  const gold = '#ffd457';
+  const red = '#f58e88';
+  function path(d, fill = 'none', width = 2) {
+    return `<path d="${d}" fill="${fill}" stroke-width="${width}"/>`;
+  }
+  function lettering(text, color = 'white', size = 25) {
+    return `<text x="12" y="20" text-anchor="middle" paint-order="stroke" stroke-width="3" fill="${color}" font-family="system-ui,sans-serif" font-weight="900" font-size="${size}">${text}</text>`;
+  }
+  const ellipsis = '<g fill="white"><circle cx="3" cy="10" r="3"/><circle cx="12" cy="10" r="3"/><circle cx="21" cy="10" r="3"/></g>';
+  const rays = 'M1 13L2 2Q5 -1 8 3L5 13ZM9 16L16 6Q20 4 21 9L12 18ZM14 21L22 17Q25 18 24 22L15 24Z';
+  const ACCENTS = {
+    question: lettering('?'), exclamation: lettering('!'), ellipsis,
+    rays: path(rays, gold), alarm: path(rays, red),
+    bulb: path('M8 19C8 14 4 14 4 9A8 8 0 0 1 20 9C20 14 16 15 16 19ZM9 22H15', gold) + path('M1 1L-1 -1M12 -2V-5M23 1L25 -1M23 9H26', gold),
+    wave: path('M4 8Q11 10 12 18M7 2Q18 5 19 15', 'none', 4),
+    progress: path('M48 8A43 43 0 0 1 91 50H86A38 38 0 0 0 48 13Z', blue) + path('M58 9L57 14M69 14L66 18M79 22L75 26M88 35L83 37'),
+    dots: '<path d="M37 75L64 69" stroke="#507b97" stroke-width="5" stroke-dasharray="1 9"/>',
+    dashes: '<path d="M34 72Q51 76 68 69" stroke="#507b97" stroke-width="4" stroke-dasharray="5 8"/>',
+    search: path('M15 16L23 23', 'none', 5) + '<circle cx="10" cy="10" r="9" fill="'+blue+'"/><circle cx="10" cy="10" r="5" fill="#395c75"/>',
+    book: path('M-3 5Q4 1 12 6Q19 0 27 3V20Q19 18 12 23Q5 19 -3 22ZM12 6V23', blue),
+    gear: path('M9 1H15L16 5L19 6L22 5L25 10L22 13L22 16L24 19L20 23L16 21L14 25H9L8 21L5 20L2 22L-1 17L2 14V11L0 8L4 4L7 6Z', blue) + '<circle cx="12" cy="13" r="4" fill="#344656"/>',
+    pencil: path('M1 23L3 15L18 0Q21 -2 25 4L9 21ZM15 4L21 10', blue),
+    sound: path('M10 42Q4 51 10 59M6 38Q-3 51 6 63M90 42Q96 51 90 59M94 38Q103 51 94 63', 'none', 3.5),
+    bubble: path('M4 19C-9 2 19 -4 24 8Q28 17 20 20L24 24L15 21Q8 23 4 19Z', blue) + '<path d="M6 11H19" stroke-width="3" stroke-dasharray=".2 5"/>',
+    note: lettering('♪'), lowDots: ellipsis, zzz: lettering('ᶻᶻZ',blue,17), zz: lettering('Zz',blue,18),
+    warn: path('M10 2Q12 -1 14 2L25 21Q26 24 23 24H1Q-2 24 0 21Z', gold) + lettering('!', '#202124', 17),
+    check: '<circle cx="12" cy="12" r="11" fill="#98de7e"/>' + path('M7 12L11 16L18 8', 'none', 3),
+    heart: `<g transform="translate(12 12) scale(1.3)">${path(HEART, red)}</g>`,
+    tick: path('M5 12L10 4M10 16L18 13', 'none', 3),
+  };
+  const fullFaceAccents = new Set(['progress', 'dots', 'dashes', 'sound']);
+  const lowerAccents = new Set(['search', 'book', 'gear', 'pencil', 'bubble', 'lowDots', 'warn', 'check']);
+  function accentArt(spec) {
+    const key = spec.accent;
+    if (!key) return '';
+    const y = lowerAccents.has(key) ? 65 : 4;
+    const position = fullFaceAccents.has(key) ? '' : `translate(${spec.x || 72} ${y}) scale(${spec.size || 1})`;
+    const stroke = { sound: blue, wave: 'white' }[key] || '#28282b';
+    return `<g transform="${position}" stroke="${stroke}" stroke-linecap="round" stroke-linejoin="round">${ACCENTS[key]}</g>`;
+  }
 
-  const FACE_HTML =
-    '<div class="sprite-motion">' +
-      '<div class="sprite-bounce">' +
-        '<svg class="sprite-face" viewBox="0 0 100 100" focusable="false" aria-hidden="true">' +
-          '<circle class="sprite-head" cx="50" cy="50" r="49.5"/>' +
-          '<g transform="translate(38 42)">' +
-            '<g class="sprite-eye sprite-eye--left">' +
-              '<rect class="sprite-eye-shape" x="-5.65" y="-14.3" width="11.3" height="28.6" rx="5.65"/>' +
-            '</g>' +
-          '</g>' +
-          '<g transform="translate(62 42)">' +
-            '<g class="sprite-eye sprite-eye--right">' +
-              '<rect class="sprite-eye-shape" x="-5.65" y="-14.3" width="11.3" height="28.6" rx="5.65"/>' +
-            '</g>' +
-          '</g>' +
-          '<g transform="translate(50 68)">' +
-            '<g class="sprite-mouth-talk">' +
-              '<g class="sprite-mouth">' +
-                '<path class="sprite-mouth-arc" d="M -8 0 Q 0 5.5 8 0"/>' +
-              '</g>' +
-            '</g>' +
-          '</g>' +
-        '</svg>' +
-      '</div>' +
-    '</div>';
+  let faceId = 0;
+  function faceHTML() {
+    const shade = `sprite-shade-${++faceId}`;
+    return `<div class="sprite-motion"><div class="sprite-bounce"><svg class="sprite-face" viewBox="-4 -4 108 108" focusable="false" aria-hidden="true">
+      <defs><linearGradient id="${shade}" x2="0.35" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="var(--sprite-face)"/></linearGradient></defs>
+      <circle class="sprite-head" cx="50" cy="50" r="39" fill="url(#${shade})" stroke="#262629" stroke-width="2.7"/>
+      <g transform="rotate(-15 50 47)"><g transform="translate(39 47)"><g class="sprite-eye sprite-eye--left"></g></g><g transform="translate(62 47)"><g class="sprite-eye sprite-eye--right"></g></g></g>
+      <g class="sprite-accent"></g><g class="sprite-voice">${accentArt(EMOTIONS.speaking)}</g>
+    </svg></div></div>`;
+  }
 
   const mounted = [];
   const listeners = new Set();
@@ -302,12 +234,12 @@ const SpriteEmotion = (() => {
 
   function normalize(name) {
     var value = String(name || '').toLowerCase().trim();
-    if (EMOTIONS[value]) return value;
-    return LEGACY[value] || '';
+    if (value === 'looking-around' || Object.hasOwn(EMOTIONS, value)) return value;
+    return Object.hasOwn(LEGACY, value) ? LEGACY[value] : '';
   }
 
   function isEmotion(name) {
-    return Boolean(EMOTIONS[normalize(name)]);
+    return Boolean(normalize(name));
   }
 
   function reducedMotion() {
@@ -316,7 +248,7 @@ const SpriteEmotion = (() => {
   }
 
   function isSleeping() {
-    return active.name === 'sleeping';
+    return active.name === 'sleep';
   }
 
   function setVar(el, name, value, unit) {
@@ -324,7 +256,7 @@ const SpriteEmotion = (() => {
   }
 
   function paint(el, name, immediate) {
-    var spec = EMOTIONS[name];
+    var spec = name === 'looking-around' ? LOOK : EMOTIONS[name];
     if (!spec) return;
 
     el.setAttribute('data-emotion', name);
@@ -338,29 +270,13 @@ const SpriteEmotion = (() => {
       });
     }
 
-    setVar(el, '--eye-l-dx', spec.eyes.left.x, 'px');
-    setVar(el, '--eye-l-dy', spec.eyes.left.y, 'px');
-    setVar(el, '--eye-l-sx', spec.eyes.left.w);
-    setVar(el, '--eye-l-sy', spec.eyes.left.h);
-    setVar(el, '--eye-l-rot', spec.eyes.left.rot, 'deg');
-    setVar(el, '--eye-l-opacity', spec.eyes.left.opacity);
-
-    setVar(el, '--eye-r-dx', spec.eyes.right.x, 'px');
-    setVar(el, '--eye-r-dy', spec.eyes.right.y, 'px');
-    setVar(el, '--eye-r-sx', spec.eyes.right.w);
-    setVar(el, '--eye-r-sy', spec.eyes.right.h);
-    setVar(el, '--eye-r-rot', spec.eyes.right.rot, 'deg');
-    setVar(el, '--eye-r-opacity', spec.eyes.right.opacity);
-
-    setVar(el, '--mouth-dx', spec.mouth.x, 'px');
-    setVar(el, '--mouth-dy', spec.mouth.y, 'px');
-    setVar(el, '--mouth-sx', spec.mouth.w);
-    setVar(el, '--mouth-sy', spec.mouth.h);
-    setVar(el, '--mouth-rot', spec.mouth.rot, 'deg');
-    setVar(el, '--mouth-stroke', spec.mouth.stroke);
-    setVar(el, '--mouth-opacity', spec.mouth.opacity);
-
-    setVar(el, '--head-tilt', spec.head, 'deg');
+    const left = spec.eyes || 'open';
+    const right = spec.right || left;
+    el.querySelector('.sprite-eye--left').innerHTML = EYES[left];
+    const mirror = right === 'focus' || right === 'determined';
+    el.querySelector('.sprite-eye--right').innerHTML = mirror ? `<g transform="scale(-1 1)">${EYES[right]}</g>` : EYES[right];
+    el.querySelector('.sprite-accent').innerHTML = accentArt(spec);
+    setVar(el, '--head-tilt', spec.tilt || 0, 'deg');
     setVar(el, '--look-x', 0, 'px');
     setVar(el, '--look-y', 0, 'px');
   }
@@ -460,7 +376,7 @@ const SpriteEmotion = (() => {
     var spec = EMOTIONS[active.name];
     paintAll(active.name, Boolean(immediate));
 
-    if (active.name === 'sleeping') {
+    if (active.name === 'sleep') {
       stopBlinking();
     } else if (active.name === 'looking-around') {
       startLookSequence(active.duration || TIMINGS.lookDurationMin);
@@ -473,9 +389,14 @@ const SpriteEmotion = (() => {
   }
 
   function restoreBase() {
+    const wasSleeping = isSleeping();
     activeTimer = null;
     active = { name: base.name, priority: base.priority, persistent: true };
     renderActive(false);
+    if (wasSleeping && !isSleeping()) {
+      scheduleBlink(true);
+      scheduleIdle();
+    }
   }
 
   function setEmotion(name, options) {
@@ -486,8 +407,8 @@ const SpriteEmotion = (() => {
     }
 
     var opts = options || {};
-    var spec = EMOTIONS[normalized];
-    var priority = opts.priority == null ? spec.priority : Number(opts.priority);
+    var spec = normalized === 'looking-around' ? LOOK : EMOTIONS[normalized];
+    var priority = opts.priority == null ? (spec.priority ?? 14) : Number(opts.priority);
     var force = Boolean(opts.force) || normalized === 'neutral';
     var currentPriority = active ? active.priority : -Infinity;
 
@@ -499,7 +420,7 @@ const SpriteEmotion = (() => {
       opts.duration === 0 ||
       (opts.duration == null && spec.persistent === true);
 
-    var duration = opts.duration == null ? spec.duration : Number(opts.duration);
+    var duration = opts.duration == null ? (spec.duration || 2200) : Number(opts.duration);
     if (persistent) duration = 0;
 
     var previous = active.name;
@@ -527,10 +448,10 @@ const SpriteEmotion = (() => {
       transitionToken++;
     }
 
-    if (normalized === 'sleeping') {
+    if (normalized === 'sleep') {
       stopBlinking();
       clearIdleTimer();
-    } else if (previous === 'sleeping') {
+    } else if (previous === 'sleep') {
       scheduleBlink(true);
       scheduleIdle();
     }
@@ -565,7 +486,7 @@ const SpriteEmotion = (() => {
   }
 
   function sleep() {
-    setEmotion('sleeping', { persistent: true, force: true, priority: 0 });
+    setEmotion('sleep', { persistent: true, force: true, priority: 0 });
     stopBlinking();
     clearIdleTimer();
   }
@@ -574,8 +495,8 @@ const SpriteEmotion = (() => {
     if (!el) return null;
     el.classList.add('sprite-character');
 
-    if (!el.querySelector('.sprite-face')) {
-      el.innerHTML = FACE_HTML;
+    if (!el.querySelector('.sprite-accent')) {
+      el.innerHTML = faceHTML();
     }
 
     if (!el.hasAttribute('data-sprite-mounted')) {
@@ -1486,7 +1407,7 @@ const SpriteChat = (() => {
     area.appendChild(indicator);
     area.scrollTop = area.scrollHeight;
     requestAnimationFrame(updateChatFade);
-    SpriteChat.setEmotion('curious', { duration: SPRITE_CONFIG.ui.typing, priority: 8, force: true });
+    SpriteChat.setEmotion('typing', { duration: SPRITE_CONFIG.ui.typing, priority: 8, force: true });
   }
 
   function hideTyping() {
@@ -1688,7 +1609,7 @@ const SpriteChat = (() => {
     SpriteEmotion.hold('mic');
     var mic = document.getElementById('micBtn');
     if (mic) mic.classList.add('recording');
-    SpriteEmotion.setEmotion('curious', { duration: 15000, priority: 8, force: true });
+    SpriteEmotion.setEmotion('listening', { duration: 15000, priority: 8, force: true });
   }
 
   function stopRecording() {

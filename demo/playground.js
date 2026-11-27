@@ -23,15 +23,11 @@
     '--eye-r-rot': { label: 'Right rotation', min: -45, max: 45, step: 1, unit: 'deg', group: 'Right eye' },
     '--eye-r-opacity': { label: 'Right opacity', min: 0, max: 1, step: 0.05, unit: '', group: 'Right eye' },
 
-    '--mouth-dx': { label: 'X', min: -20, max: 20, step: 0.5, unit: 'px', group: 'Mouth' },
-    '--mouth-dy': { label: 'Y', min: -20, max: 20, step: 0.5, unit: 'px', group: 'Mouth' },
-    '--mouth-sx': { label: 'Width', min: 0.1, max: 2, step: 0.05, unit: '', group: 'Mouth' },
-    '--mouth-sy': { label: 'Height', min: -1.5, max: 1.5, step: 0.05, unit: '', group: 'Mouth' },
-    '--mouth-rot': { label: 'Rotation', min: -45, max: 45, step: 1, unit: 'deg', group: 'Mouth' },
-    '--mouth-stroke': { label: 'Stroke', min: 1, max: 5, step: 0.1, unit: '', group: 'Mouth' },
   };
 
   function labelFor(name) {
+    var labels = { 'happy-closed': 'Happy (Closed)', 'writing-creating': 'Writing/Creating', 'love-like': 'Love/Like', 'idle-blink': 'Idle (Blink)' };
+    if (labels[name]) return labels[name];
     return name.replace(/-/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
   }
 
@@ -171,6 +167,7 @@
       reset.addEventListener('click', function () {
         SpriteEmotion.setEmotion('neutral', { persistent: true, force: true });
         SpriteEmotion.renderStandalone(manualFace);
+        manualSliders.forEach(function (item) { manualFace.style.removeProperty(item.varName); });
         syncSlidersFromFace();
       });
     }
@@ -180,6 +177,7 @@
       loadNeutral.addEventListener('click', function () {
         SpriteEmotion.setEmotion('neutral', { persistent: true, force: true });
         SpriteEmotion.renderStandalone(manualFace);
+        manualSliders.forEach(function (item) { manualFace.style.removeProperty(item.varName); });
         syncSlidersFromFace();
       });
     }
