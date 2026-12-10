@@ -23,6 +23,10 @@
     '--eye-r-rot': { label: 'Right rotation', min: -45, max: 45, step: 1, unit: 'deg', group: 'Right eye' },
     '--eye-r-opacity': { label: 'Right opacity', min: 0, max: 1, step: 0.05, unit: '', group: 'Right eye' },
 
+    '--arm-l-a': { label: 'Left upper arm', min: -90, max: 180, step: 1, unit: 'deg', group: 'Left arm' },
+    '--arm-l-b': { label: 'Left forearm', min: -180, max: 180, step: 1, unit: 'deg', group: 'Left arm' },
+    '--arm-r-a': { label: 'Right upper arm', min: -90, max: 180, step: 1, unit: 'deg', group: 'Right arm' },
+    '--arm-r-b': { label: 'Right forearm', min: -180, max: 180, step: 1, unit: 'deg', group: 'Right arm' },
   };
 
   function labelFor(name) {
@@ -208,6 +212,8 @@
         if (action === 'bounce-excited') SpriteEmotion.setEmotion('excited', { duration: 1800, force: true });
         if (action === 'bounce-happy') SpriteEmotion.setEmotion('happy', { duration: 1800, force: true });
         if (action === 'bounce-proud') SpriteEmotion.setEmotion('smug-proud', { duration: 2600, force: true });
+        if (action === 'wave') SpriteEmotion.setEmotion('waving', { duration: 2600, force: true });
+        if (action === 'play-intro') SpriteChat.playIntro();
         if (action === 'sleep') SpriteEmotion.sleep();
         if (action === 'wake') SpriteEmotion.wake();
         if (action === 'neutral') SpriteEmotion.setEmotion('neutral', { persistent: true, force: true });

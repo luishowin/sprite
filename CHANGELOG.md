@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- Redrew Sprite as a rounded triangle with arms and legs, after the new
+  reference sheets. Each expression now sets a mood colour (green, blue,
+  coral, yellow, pink), a pose, a face with a mouth and, where it helps, a
+  held prop: signpost, map, magnifier, pin, info card, clipboard, bulb.
+- Poses are a two-joint arm rig driven by CSS custom properties, so every
+  change of expression tweens. Props stay upright as the arms move.
+- Added six customer-care expressions: `waving`, `welcoming`, `pointing`,
+  `directions`, `presenting` and `location`. `waving` was an alias of
+  `acknowledging` and is now its own expression. The Worker allows all six.
+- Sprite now stands on the launcher pill and waves when it appears. A
+  full-body guide stands beside his newest reply, and he stands on the panel
+  header bar with his head above its top edge.
+- The chat panel grows out of the launcher pill and shrinks back into it.
+  The morph starts from the pill's measured position and shape, so it stays
+  anchored wherever the pill is.
+- The launcher pill keeps one width, that of its longest prompt, and the
+  prompts crossfade in place instead of resizing it.
+- Added a choreographed self-introduction on first open, configurable with
+  `intro`, and `SpriteChat.playIntro()` to replay it.
+- Added `palette` and `color` options and the `--sprite-line` custom property.
+- Rewrote the Worker persona, the offline "who are you" answers and the
+  launcher lines around Sprite's role as the first line of help.
+- Sprite is he/him throughout the docs and demo.
 - Added `offline`, `offlineText`, `greeting`, `chips`, `pillTexts` and
   `linkHosts` configuration so the widget can serve a site other than
   beben.design without inheriting its dialogue, chips or link allowlist.

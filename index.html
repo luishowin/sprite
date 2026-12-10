@@ -8,6 +8,9 @@
   <meta name="robots" content="index,follow">
   <title>Sprite — character playground</title>
   <link rel="stylesheet" href="demo/fonts/fonts.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oi&display=swap">
   <link rel="stylesheet" href="sprite.css">
   <style>
     :root {
@@ -179,11 +182,14 @@
       gap: 8px;
     }
 
+    /* The page is dark, so marks drawn outside Sprite's body go light. */
+    .sprite-character { --sprite-line: #E6E9EC; }
+
     .state-cell {
       display: grid;
       place-items: center;
       gap: 8px;
-      min-height: 104px;
+      min-height: 118px;
       padding: 12px 6px 9px;
       background: #080808;
       border: 1px solid #1E1E1E;
@@ -192,7 +198,7 @@
 
     .state-cell .sprite-character {
       width: 58px;
-      height: 58px;
+      height: 70px;
     }
 
     .state-cell span {
@@ -312,7 +318,7 @@
     .preview__stage {
       display: grid;
       place-items: center;
-      min-height: 58px;
+      min-height: 72px;
     }
 
     .preview__caption {
@@ -320,6 +326,13 @@
       font-size: 10px;
       letter-spacing: 0.05em;
       text-align: center;
+    }
+
+    .preview--pill .preview__pill .sprite-character {
+      width: 48px;
+      height: 58px;
+      align-self: flex-end;
+      margin-bottom: -4px;
     }
 
     .preview--pill .preview__pill {
@@ -341,11 +354,26 @@
       gap: 9px;
       min-width: 220px;
       height: 48px;
-      padding: 6px 10px;
+      padding: 0 10px 0 6px;
       background: #000;
       border-radius: 24px;
       font-size: 10px;
       letter-spacing: 0.12em;
+    }
+
+    .preview--panel .preview__bar .sprite-character {
+      width: 48px;
+      height: 58px;
+      align-self: flex-end;
+      margin: 0 -2px 2px -2px;
+    }
+
+    .preview--panel .preview__bar .sprite-character .sprite-accent { display: none; }
+
+    .preview--panel .preview__bar .preview__name {
+      font-family: 'Oi', 'IBM Plex Mono', monospace;
+      font-size: 14.95px;
+      letter-spacing: 0.02em;
     }
 
     .preview--panel .preview__bar .status-dot {
@@ -371,8 +399,8 @@
     }
 
     .manual-face {
-      width: 108px;
-      height: 108px;
+      width: 130px;
+      height: 156px;
     }
 
     .sliders {
@@ -473,15 +501,15 @@
     <header class="top">
       <div>
         <p class="eyebrow">Sprite development surface</p>
-        <h1>Her face,<br>under the microscope.</h1>
+        <h1>His shape,<br>under the microscope.</h1>
         <p class="lead">
-          Every expression, every transition, and the manual geometry underneath.
+          Every expression, every pose, every transition, and the rig underneath.
           The fixed chat pill is the production component. This page is the workbench.
         </p>
       </div>
       <div class="top__meta">
         <strong>github.com/luishowin/sprite</strong><br>
-        Sprite 2.0 · no dependencies<br>
+        Sprite 3.0 · no dependencies<br>
         <span id="systemMotion">Motion: checking...</span>
       </div>
     </header>
@@ -496,7 +524,7 @@
 
         <section class="card">
           <h2>State sheet</h2>
-          <p class="card__hint">All 32 expressions in reference-sheet order. Select an expression above to see it on the live widget.</p>
+          <p class="card__hint">All 38 expressions in reference-sheet order: mood colour, pose, face and prop. Select an expression above to see it on the live widget.</p>
           <div class="state-sheet" id="stateSheet"></div>
         </section>
 
@@ -510,6 +538,8 @@
             <button class="action" type="button" data-action="bounce-excited">Excited bounce</button>
             <button class="action" type="button" data-action="bounce-happy">Happy bounce</button>
             <button class="action" type="button" data-action="bounce-proud">Proud nod</button>
+            <button class="action" type="button" data-action="wave">Wave</button>
+            <button class="action" type="button" data-action="play-intro">Play intro</button>
           </div>
           <div class="field-row">
             <label for="transitionRange">Transition</label>
@@ -532,7 +562,7 @@
 
         <section class="card">
           <h2>Manual geometry</h2>
-          <p class="card__hint">Independent values, straight onto the SVG. The preview is deliberately not connected to the emotion controller.</p>
+          <p class="card__hint">Independent eye and arm values, straight onto the SVG. Arm angles are degrees away from the body. The preview is deliberately not connected to the emotion controller.</p>
           <div class="manual-layout">
             <div class="manual-stage">
               <div class="sprite-character manual-face" id="manualFace" data-sprite-manual aria-hidden="true"></div>
@@ -551,19 +581,19 @@
       <div class="stack">
         <section class="card">
           <h2>Preview</h2>
-          <p class="card__hint">Actual production sizes: 36px face in a 57px pill and a 57px panel header.</p>
+          <p class="card__hint">Actual production sizes: a standing figure on the 57px pill, a 44px guide beside replies and the same standing figure on the panel header bar.</p>
           <div class="preview-row">
             <div class="preview">
               <div class="preview__stage">
-                <div class="sprite-character" aria-hidden="true"></div>
+                <div class="sprite-character" style="width:44px;height:53px" aria-hidden="true"></div>
               </div>
-              <div class="preview__caption">36px face</div>
+              <div class="preview__caption">44px guide</div>
             </div>
             <div class="preview preview--pill">
               <div class="preview__stage">
                 <div class="preview__pill">
                   <div class="sprite-character" aria-hidden="true"></div>
-                  <span>Hello there, need help?</span>
+                  <span>I'm Sprite. Need a hand?</span>
                 </div>
               </div>
               <div class="preview__caption">57px pill</div>
@@ -573,7 +603,7 @@
             <div class="preview__stage">
               <div class="preview__bar">
                 <div class="sprite-character" aria-hidden="true"></div>
-                <span>SPRITE</span>
+                <span class="preview__name">Sprite</span>
                 <span class="status-dot"></span>
               </div>
             </div>
