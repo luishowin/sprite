@@ -3,472 +3,90 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0C0C0C">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFF7EA">
   <meta name="robots" content="index,follow">
-  <title>Sprite — character playground</title>
+  <meta name="description" content="Sprite is a small, expressive guide for websites and apps: the first friendly face your visitors meet. He answers questions, gives directions and collects details, with or without AI.">
+  <title>Sprite — the first friendly face on your site</title>
+  <link rel="canonical" href="https://luishowin.github.io/sprite/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sprite">
+  <meta property="og:title" content="Sprite — the first friendly face on your site">
+  <meta property="og:description" content="A small, expressive guide for websites and apps. He answers questions, gives directions and collects details, with or without AI.">
+  <meta property="og:url" content="https://luishowin.github.io/sprite/">
+  <meta property="og:image" content="https://luishowin.github.io/sprite/demo/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="628">
+  <meta property="og:image:alt" content="Sprite, a green rounded-triangle character, waving and saying: Hi there! I'm Sprite.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sprite — the first friendly face on your site">
+  <meta name="twitter:description" content="A small, expressive guide for websites and apps, with or without AI.">
+  <meta name="twitter:image" content="https://luishowin.github.io/sprite/demo/og-image.png">
+  <meta name="twitter:image:alt" content="Sprite, a green rounded-triangle character, waving and saying: Hi there! I'm Sprite.">
   <link rel="stylesheet" href="demo/fonts/fonts.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oi&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Oi&display=swap">
   <link rel="stylesheet" href="sprite.css">
   <style>
     :root {
-      --bg: #070707;
-      --panel: #0C0C0C;
-      --surface: #141414;
-      --surface-2: #1B1B1B;
-      --line: #2A2A2A;
-      --text: #F4F4F4;
-      --muted: #8A8A8A;
-      --accent: #F4F4F4;
-      --green: #27C45E;
-      --font: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --green: #8BCB9B;
+      --blue: #8ED1E1;
+      --coral: #F5836B;
+      --yellow: #FFD45E;
+      --pink: #F6B4B6;
+      --green-soft: #DDF1E2;
+      --blue-soft: #DCF2F7;
+      --coral-soft: #FDE1DA;
+      --yellow-soft: #FFF1C7;
+      --pink-soft: #FCE6E7;
+      --ink: #1F3347;
+      --ink-2: #4A5D70;
+      --cream: #FFF7EA;
+      --paper: #FFFFFF;
+      --line: #EADFCB;
+      --display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+      --body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --wordmark: 'Oi', 'Fredoka', system-ui, sans-serif;
+      --radius: 28px;
+      --shadow: 0 2px 0 rgba(31, 51, 71, 0.06), 0 18px 40px -18px rgba(31, 51, 71, 0.28);
     }
 
     * { box-sizing: border-box; }
 
-    html, body { margin: 0; min-height: 100%; }
+    html { scroll-behavior: smooth; }
 
     body {
-      background:
-        radial-gradient(circle at 76% 12%, rgba(255, 191, 0, 0.07), transparent 34rem),
-        var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    a { color: inherit; text-decoration-color: #555; text-underline-offset: 3px; }
-    a:hover { color: var(--accent); }
-
-    .page {
-      width: min(1180px, calc(100vw - 40px));
-      margin: 0 auto;
-      padding: 56px 0 110px;
-    }
-
-    .top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 32px;
-      padding-bottom: 34px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .eyebrow {
-      margin: 0 0 14px;
-      color: var(--accent);
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-
-    h1 {
       margin: 0;
-      font-size: clamp(30px, 5vw, 56px);
-      line-height: 1.02;
-      letter-spacing: -0.035em;
-      font-weight: 500;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
-    .lead {
-      max-width: 64ch;
-      margin: 18px 0 0;
-      color: var(--muted);
-      font-size: 14px;
+    a { color: inherit; text-underline-offset: 3px; }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
     }
 
-    .top__meta {
-      flex-shrink: 0;
-      min-width: 190px;
-      padding: 14px 16px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.8;
-    }
+    p { margin: 0; }
 
-    .top__meta strong { color: var(--text); font-weight: 500; }
+    figure { margin: 0; }
 
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
-      gap: 24px;
-      margin-top: 28px;
-    }
+    code { font-family: var(--mono); font-size: 0.86em; }
 
-    .stack { display: grid; gap: 24px; align-content: start; }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 22px;
-    }
-
-    .card h2 {
-      margin: 0 0 4px;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .card__hint {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: 11.5px;
-    }
-
-    .emotion-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .emotion-button,
-    .action,
-    .toggle,
-    .play-button {
-      font: inherit;
-      color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
-    }
-
-    .emotion-button {
-      min-height: 44px;
-      padding: 8px 10px;
-      text-align: left;
-      font-size: 11.5px;
-      line-height: 1.3;
-    }
-
-    .emotion-button:hover,
-    .action:hover,
-    .play-button:hover {
-      border-color: #4A4A4A;
-      background: #191919;
-    }
-
-    .emotion-button.is-active {
-      border-color: var(--accent);
-      background: rgba(255, 191, 0, 0.1);
-      color: var(--accent);
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .action,
-    .play-button {
-      padding: 8px 12px;
-      font-size: 11.5px;
-    }
-
-    .state-sheet {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    /* The page is dark, so marks drawn outside Sprite's body go light. */
-    .sprite-character { --sprite-line: #E6E9EC; }
-
-    .state-cell {
-      display: grid;
-      place-items: center;
-      gap: 8px;
-      min-height: 118px;
-      padding: 12px 6px 9px;
-      background: #080808;
-      border: 1px solid #1E1E1E;
-      border-radius: 12px;
-    }
-
-    .state-cell .sprite-character {
-      width: 58px;
-      height: 70px;
-    }
-
-    .state-cell span {
-      color: var(--muted);
-      font-size: 9.5px;
-      letter-spacing: 0.04em;
-      text-align: center;
-    }
-
-    .field-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-    }
-
-    .field-row label { color: var(--muted); font-size: 11.5px; }
-
-    select,
-    input[type="number"] {
-      height: 34px;
-      padding: 0 9px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      color: var(--text);
-      font: inherit;
-      font-size: 11.5px;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-    }
-
-    .toggle {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 11.5px;
-      text-align: left;
-    }
-
-    .toggle__state {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--muted);
-      font-size: 10.5px;
-      white-space: nowrap;
-    }
-
-    .toggle__dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: #4A4A4A;
-    }
-
-    .toggle[aria-pressed="true"] .toggle__dot {
-      background: var(--green);
-      box-shadow: 0 0 8px rgba(39, 196, 94, 0.65);
-    }
-
-    .state {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .state__item {
-      padding: 9px 10px;
-      background: #101010;
-      border: 1px solid #1E1E1E;
-      border-radius: 9px;
-    }
-
-    .state__label {
-      display: block;
-      margin-bottom: 2px;
-      color: var(--muted);
-      font-size: 9.5px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .state__value {
-      display: block;
-      color: var(--text);
-      font-size: 11.5px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .preview-row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      align-items: stretch;
-    }
-
-    .preview {
-      min-width: 0;
-      display: grid;
-      place-items: center;
-      gap: 10px;
-      padding: 18px 14px;
-      background: #080808;
-      border: 1px solid #1E1E1E;
-      border-radius: 14px;
-    }
-
-    .preview__stage {
-      display: grid;
-      place-items: center;
-      min-height: 72px;
-    }
-
-    .preview__caption {
-      color: var(--muted);
-      font-size: 10px;
-      letter-spacing: 0.05em;
-      text-align: center;
-    }
-
-    .preview--pill .preview__pill .sprite-character {
-      width: 48px;
-      height: 58px;
-      align-self: flex-end;
-      margin-bottom: -4px;
-    }
-
-    .preview--pill .preview__pill {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      height: 48px;
-      padding: 6px 16px 6px 6px;
-      background: #000;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      font-size: 11px;
-      white-space: nowrap;
-    }
-
-    .preview--panel .preview__bar {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 220px;
-      height: 48px;
-      padding: 0 10px 0 6px;
-      background: #000;
-      border-radius: 24px;
-      font-size: 10px;
-      letter-spacing: 0.12em;
-    }
-
-    .preview--panel .preview__bar .sprite-character {
-      width: 48px;
-      height: 58px;
-      align-self: flex-end;
-      margin: 0 -2px 2px -2px;
-    }
-
-    .preview--panel .preview__bar .sprite-character .sprite-accent { display: none; }
-
-    .preview--panel .preview__bar .preview__name {
-      font-family: 'Oi', 'IBM Plex Mono', monospace;
-      font-size: 14.95px;
-      letter-spacing: 0.02em;
-    }
-
-    .preview--panel .preview__bar .status-dot {
-      width: 5px; height: 5px; border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px rgba(39, 196, 94, 0.65);
-    }
-
-    .manual-layout {
-      display: grid;
-      grid-template-columns: 220px minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-
-    .manual-stage {
-      display: grid;
-      place-items: center;
-      min-height: 220px;
-      background: #080808;
-      border: 1px solid #1E1E1E;
-      border-radius: 16px;
-    }
-
-    .manual-face {
-      width: 130px;
-      height: 156px;
-    }
-
-    .sliders {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px 22px;
-    }
-
-    .slider-group {
-      min-width: 0;
-      padding: 12px;
-      background: #101010;
-      border: 1px solid #1E1E1E;
-      border-radius: 12px;
-    }
-
-    .slider-group h3 {
-      margin: 0 0 10px;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    .slider {
-      display: grid;
-      grid-template-columns: 74px minmax(0, 1fr) 38px;
-      gap: 8px;
-      align-items: center;
-      margin: 7px 0;
-      font-size: 10.5px;
-      color: #BDBDBD;
-    }
-
-    .slider output {
-      color: var(--muted);
-      font-size: 10px;
-      text-align: right;
-    }
-
-    .note {
-      margin: 16px 0 0;
-      padding-top: 14px;
-      border-top: 1px solid #1E1E1E;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    code {
-      padding: 1px 5px;
-      background: #181818;
-      border: 1px solid #262626;
-      border-radius: 5px;
-      color: #DDD;
-      font-size: 0.94em;
-    }
-
-    .footer {
-      margin-top: 30px;
-      padding-top: 20px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px 28px;
-      justify-content: space-between;
-      color: var(--muted);
-      font-size: 10.5px;
+    .wrap {
+      width: min(1160px, calc(100% - 40px));
+      margin: 0 auto;
     }
 
     .sr-only {
@@ -479,190 +97,1261 @@
       white-space: nowrap; border: 0;
     }
 
-    @media (max-width: 920px) {
-      .layout { grid-template-columns: 1fr; }
-      .manual-layout { grid-template-columns: 1fr; }
+    /* ── Nav ── */
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px 0;
     }
 
-    @media (max-width: 620px) {
-      .page { width: calc(100vw - 28px); padding-top: 30px; }
-      .top { flex-direction: column; }
-      .top__meta { width: 100%; }
-      .emotion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .state-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .sliders { grid-template-columns: 1fr; }
-      .state { grid-template-columns: 1fr; }
-      .card { padding: 16px; border-radius: 16px; }
+    .wordmark {
+      font-family: var(--wordmark);
+      font-size: 28px;
+      line-height: 1;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+
+    .nav__links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .nav__links a {
+      display: block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: background-color 160ms ease;
+    }
+
+    .nav__links a:hover { background: rgba(31, 51, 71, 0.07); }
+
+    .nav__links .nav__cta {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .nav__links .nav__cta:hover { background: #2C4660; }
+
+    /* ── Hero ── */
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 40px;
+      padding: 36px 0 72px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 6px 14px 6px 8px;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .eyebrow__dots { display: inline-flex; gap: 3px; }
+
+    .eyebrow__dots i {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+    }
+
+    .hero h1 {
+      font-size: clamp(44px, 6.4vw, 82px);
+      font-weight: 700;
+    }
+
+    .marker {
+      position: relative;
+      white-space: nowrap;
+      z-index: 0;
+    }
+
+    .marker::after {
+      content: '';
+      position: absolute;
+      left: -0.06em; right: -0.06em;
+      bottom: 0.06em;
+      height: 0.36em;
+      border-radius: 0.2em;
+      background: var(--marker, var(--yellow));
+      z-index: -1;
+      transform: rotate(-1.2deg);
+    }
+
+    .hero__lead {
+      max-width: 520px;
+      margin-top: 22px;
+      color: var(--ink-2);
+      font-size: 19px;
+    }
+
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink);
+      font: 800 16px/1 var(--body);
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    .button:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+    .button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .button--primary { background: var(--coral); }
+
+    .button:focus-visible,
+    .mood-button:focus-visible,
+    .nav__links a:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .stage {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 22px;
+    }
+
+    .stage__blob {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(420px, 100%);
+      aspect-ratio: 1;
+    }
+
+    .stage__blob::before {
+      content: '';
+      position: absolute;
+      inset: 4%;
+      border-radius: 46% 54% 52% 48% / 52% 44% 56% 48%;
+      background: var(--stage, var(--green-soft));
+      border: 2px solid var(--ink);
+      transition: background-color 400ms ease;
+    }
+
+    .confetti {
+      position: absolute;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+    }
+
+    .confetti--1 { width: 34px; height: 34px; background: var(--yellow); top: 6%; left: 8%; }
+    .confetti--2 { width: 22px; height: 22px; background: var(--pink); top: 14%; right: 6%; }
+    .confetti--3 { width: 28px; height: 28px; background: var(--blue); bottom: 12%; left: 2%; border-radius: 8px; transform: rotate(18deg); }
+    .confetti--4 { width: 18px; height: 18px; background: var(--coral); bottom: 6%; right: 16%; }
+    .confetti--5 { width: 14px; height: 14px; background: var(--green); top: 46%; right: 0; }
+
+    .hero-sprite {
+      position: relative;
+      width: 54%;
+      aspect-ratio: 120 / 144;
+      height: auto;
+      margin-top: 12%;
+      cursor: pointer;
+    }
+
+    .hero-sprite:hover {
+      transform-origin: 50% 100%;
+      animation: spritePillHop 640ms cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+
+    .bubble {
+      position: absolute;
+      max-width: 230px;
+      padding: 12px 16px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 16px;
+      line-height: 1.35;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .bubble::after {
+      content: '';
+      position: absolute;
+      width: 14px; height: 14px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-top: 0; border-left: 0;
+    }
+
+    .stage .bubble {
+      top: 7%;
+      left: 50%;
+      transform: translateX(-4%);
+      transition: opacity 160ms ease;
+    }
+
+    .stage .bubble::after { left: 26px; bottom: -9px; transform: rotate(45deg); }
+
+    .mood-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mood-button {
+      padding: 9px 16px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--tone);
+      color: var(--ink);
+      font: 800 14px/1 var(--body);
+      cursor: pointer;
+      transition: transform 140ms ease;
+    }
+
+    .mood-button:hover { transform: translateY(-2px) rotate(-2deg); }
+    .mood-button[aria-pressed="true"] { box-shadow: inset 0 -4px 0 rgba(31, 51, 71, 0.22); }
+
+    /* ── Sections ── */
+
+    section { scroll-margin-top: 20px; }
+
+    .section { padding: 88px 0; }
+
+    .section__head {
+      max-width: 700px;
+      margin-bottom: 44px;
+    }
+
+    .section__head h2 { font-size: clamp(34px, 4.4vw, 54px); }
+
+    .section__head p {
+      margin-top: 16px;
+      color: var(--ink-2);
+      font-size: 18px;
+    }
+
+    .kicker {
+      display: block;
+      margin-bottom: 12px;
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    /* ── Moods ── */
+
+    .moods {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mood {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      padding: 22px 14px 20px;
+      background: var(--tone-soft);
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      text-align: center;
+    }
+
+    .mood::before {
+      content: '';
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--tone);
+      border: 2px solid var(--ink);
+    }
+
+    .mood .sprite-character {
+      width: 84px;
+      height: 101px;
+      margin-bottom: 6px;
+    }
+
+    .mood:hover .sprite-character {
+      transform-origin: 50% 100%;
+      animation: spritePillHop 640ms cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+
+    .mood h3 { font-size: 22px; }
+
+    .mood p {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: rgba(31, 51, 71, 0.82);
+    }
+
+    .mood__hex {
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(31, 51, 71, 0.7);
+    }
+
+    /* ── Use cases ── */
+
+    .uses-band { background: var(--paper); border-block: 2px solid var(--ink); }
+
+    .uses {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .use {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 22px;
+      background: var(--tone-soft);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+    }
+
+    .use__tag {
+      align-self: flex-start;
+      padding: 4px 12px;
+      background: var(--tone);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .use h3 { font-size: 26px; }
+
+    .use > p {
+      color: var(--ink-2);
+      font-size: 15.5px;
+    }
+
+    .use:hover .demo-sprite {
+      transform-origin: 50% 100%;
+      animation: spritePillHop 640ms cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+
+    /* The mock screen inside each card. Decorative, simplified UI. */
+    .mock {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 14px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      font-size: 13px;
+      line-height: 1.4;
+      overflow: hidden;
+    }
+
+    .mock__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .mock__bar small {
+      font-weight: 700;
+      color: var(--ink-2);
+      font-size: 11.5px;
+    }
+
+    .mock__helper {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 14px;
+    }
+
+    .demo-sprite {
+      flex-shrink: 0;
+      width: 62px;
+      height: 74px;
+    }
+
+    .mock .bubble {
+      position: relative;
+      max-width: none;
+      flex: 1;
+      margin-bottom: 26px;
+      padding: 9px 12px;
+      font-size: 13px;
+      border-radius: 14px;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .mock .bubble::after { left: -9px; bottom: 12px; transform: rotate(135deg); width: 12px; height: 12px; }
+
+    /* Mall map */
+    .map { display: block; width: 100%; height: auto; }
+
+    /* Shop */
+    .product { display: grid; grid-template-columns: 96px 1fr; gap: 12px; }
+
+    .product__image {
+      display: grid;
+      place-items: center;
+      height: 96px;
+      border-radius: 14px;
+      background: var(--coral-soft);
+      border: 1.5px solid var(--ink);
+    }
+
+    .product__name { font-family: var(--display); font-weight: 600; font-size: 16px; }
+    .product__price { font-weight: 800; margin-top: 2px; }
+
+    .sizes { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+
+    .sizes span {
+      min-width: 30px;
+      padding: 3px 6px;
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .sizes .is-picked { background: var(--ink); color: var(--paper); }
+
+    .add {
+      margin-top: 12px;
+      padding: 9px;
+      background: var(--coral);
+      border: 1.5px solid var(--ink);
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    /* Learning */
+    .progress {
+      height: 10px;
+      margin-bottom: 14px;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      background: var(--green-soft);
+      overflow: hidden;
+    }
+
+    .progress i { display: block; width: 62%; height: 100%; background: var(--green); border-right: 1.5px solid var(--ink); }
+
+    .question {
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: 22px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+    .answers span {
+      padding: 8px 0;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .answers .is-wrong { background: var(--pink); text-decoration: line-through; }
+
+    /* Docs */
+    .docs { display: grid; grid-template-columns: 92px 1fr; gap: 10px; }
+
+    .docs__nav { display: grid; gap: 3px; align-content: start; font-weight: 700; font-size: 11.5px; }
+    .docs__nav span { padding: 4px 8px; border-radius: 8px; color: var(--ink-2); }
+    .docs__nav .is-current { background: var(--blue-soft); color: var(--ink); border: 1.5px solid var(--ink); }
+
+    .docs__body h4 { margin: 0 0 6px; font-family: var(--display); font-weight: 600; font-size: 16px; }
+
+    .docs__body pre {
+      margin: 8px 0 0;
+      padding: 10px;
+      background: var(--ink);
+      color: #E6EEF5;
+      border-radius: 10px;
+      font: 11px/1.5 var(--mono);
+      white-space: pre;
+      overflow: hidden;
+    }
+
+    .docs__body pre b { color: var(--yellow); font-weight: 500; }
+
+    .line { height: 7px; margin: 5px 0; border-radius: 4px; background: #E8EDF2; }
+
+    /* Help desk */
+    .thread { display: grid; gap: 8px; }
+
+    .msg {
+      max-width: 82%;
+      padding: 7px 11px;
+      border-radius: 14px;
+      border: 1.5px solid var(--ink);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .msg--sprite { background: var(--pink-soft); border-bottom-left-radius: 4px; }
+    .msg--you { justify-self: end; background: var(--ink); color: var(--paper); border-bottom-right-radius: 4px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .chips span {
+      padding: 4px 10px;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      background: var(--paper);
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+
+    .ticket {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 3px 10px;
+      padding: 8px 10px;
+      border: 1.5px dashed var(--ink);
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .ticket dt { color: var(--ink-2); }
+    .ticket dd { margin: 0; }
+
+    /* Anywhere */
+    .use--more { background: var(--ink); color: var(--cream); }
+    .use--more > p { color: #C9D4DE; }
+    .use--more .use__tag { color: var(--ink); }
+
+    .places { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+
+    .places span {
+      padding: 8px 14px;
+      border: 1.5px solid var(--cream);
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .places span:nth-child(5n+1) { background: var(--green); color: var(--ink); border-color: var(--ink); }
+    .places span:nth-child(5n+2) { background: var(--blue); color: var(--ink); border-color: var(--ink); }
+    .places span:nth-child(5n+3) { background: var(--coral); color: var(--ink); border-color: var(--ink); }
+    .places span:nth-child(5n+4) { background: var(--yellow); color: var(--ink); border-color: var(--ink); }
+    .places span:nth-child(5n+5) { background: var(--pink); color: var(--ink); border-color: var(--ink); }
+
+    /* ── AI ── */
+
+    .ai {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .ai .section__head p, .ai .kicker { color: #C9D4DE; }
+
+    .ai__grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .points { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+
+    .point {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .point__icon {
+      display: grid;
+      place-items: center;
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      background: var(--tone);
+      border: 2px solid var(--cream);
+      color: var(--ink);
+    }
+
+    .point h3 { font-size: 20px; margin-bottom: 4px; }
+    .point p { color: #C9D4DE; font-size: 15.5px; }
+
+    .chat-demo {
+      padding: 18px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--cream);
+      border-radius: var(--radius);
+    }
+
+    .chat-demo__head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .chat-demo__head .sprite-character { width: 40px; height: 48px; }
+    .chat-demo__head strong { font-family: var(--wordmark); font-weight: 400; font-size: 18px; }
+    .chat-demo__head span { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--ink-2); }
+
+    .chat-demo .thread { gap: 10px; }
+    .chat-demo .msg { font-size: 14px; max-width: 86%; }
+
+    .row { display: flex; align-items: flex-end; gap: 8px; }
+    .row .sprite-character { flex-shrink: 0; width: 34px; height: 41px; }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 4px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .badge--script { background: var(--yellow); }
+    .badge--ai { background: var(--blue); }
+    .badge--limit { background: var(--pink); }
+
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 52px;
+      padding: 22px;
+      border: 2px dashed rgba(255, 247, 234, 0.4);
+      border-radius: var(--radius);
+    }
+
+    .flow__step {
+      padding: 10px 16px;
+      background: var(--tone);
+      color: var(--ink);
+      border: 2px solid var(--cream);
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 15px;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .flow__step small { display: block; font-weight: 700; font-size: 12px; opacity: 0.8; }
+
+    .flow__arrow { font-family: var(--display); font-size: 24px; color: var(--yellow); }
+
+    /* ── Start ── */
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .step {
+      padding: 22px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+    }
+
+    .step__num {
+      display: grid;
+      place-items: center;
+      width: 40px; height: 40px;
+      margin-bottom: 12px;
+      background: var(--tone);
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .step h3 { font-size: 22px; margin-bottom: 6px; }
+    .step p { color: var(--ink-2); font-size: 15.5px; }
+
+    .code {
+      margin: 0;
+      padding: 22px 24px;
+      background: var(--ink);
+      color: #E6EEF5;
+      border-radius: 24px;
+      font: 13.5px/1.7 var(--mono);
+      overflow-x: auto;
+    }
+
+    .code .c { color: #8DA2B5; }
+    .code .s { color: var(--green); }
+    .code .k { color: var(--yellow); }
+    .code .t { color: var(--pink); }
+
+    /* ── Footer ── */
+
+    .footer {
+      padding: 40px 0 120px;
+      border-top: 2px solid var(--ink);
+    }
+
+    .footer__inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .footer__links { display: flex; flex-wrap: wrap; gap: 18px; }
+
+    /* ── Gentle life ── */
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .confetti { animation: bob 5s ease-in-out infinite; }
+    .confetti--2 { animation-delay: -1.2s; }
+    .confetti--3 { animation-delay: -2.4s; }
+    .confetti--4 { animation-delay: -3.1s; }
+    .confetti--5 { animation-delay: -0.6s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ── Responsive ── */
+
+    @media (max-width: 1020px) {
+      .uses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .moods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; gap: 20px; padding-top: 12px; }
+      .stage { order: -1; }
+      .stage__blob { width: min(290px, 78%); }
+      .ai__grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .nav__links .nav__hide { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      body { font-size: 16px; }
+      .wrap { width: calc(100% - 28px); }
+      .section { padding: 60px 0; }
+      .section__head { margin-bottom: 30px; }
+      .hero__lead { font-size: 17px; }
+      .uses { grid-template-columns: 1fr; }
+      .moods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mood:last-child { grid-column: 1 / -1; }
+      .use { padding: 18px; }
+      .stage .bubble { font-size: 14px; max-width: 180px; left: 46%; }
+      .flow { flex-direction: column; }
+      .flow__arrow { transform: rotate(90deg); }
+      .code { font-size: 12px; padding: 18px; }
+      .nav__links a { padding: 8px 12px; }
     }
   </style>
 </head>
 <body>
-  <main class="page">
-    <header class="top">
+  <header class="wrap nav">
+    <a class="wordmark" href="./" aria-label="Sprite, home">Sprite</a>
+    <nav aria-label="Main">
+      <ul class="nav__links">
+        <li class="nav__hide"><a href="#uses">Uses</a></li>
+        <li class="nav__hide"><a href="#ai">AI</a></li>
+        <li class="nav__hide"><a href="#start">Get started</a></li>
+        <li><a href="workbench.html">Workbench</a></li>
+        <li><a class="nav__cta" href="https://github.com/luishowin/sprite">GitHub</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap hero" aria-labelledby="heroTitle">
       <div>
-        <p class="eyebrow">Sprite development surface</p>
-        <h1>His shape,<br>under the microscope.</h1>
-        <p class="lead">
-          Every expression, every pose, every transition, and the rig underneath.
-          The fixed chat pill is the production component. This page is the workbench.
+        <p class="eyebrow">
+          <span class="eyebrow__dots" aria-hidden="true">
+            <i style="background:var(--green)"></i><i style="background:var(--blue)"></i><i style="background:var(--coral)"></i><i style="background:var(--yellow)"></i><i style="background:var(--pink)"></i>
+          </span>
+          A guide for websites and apps
         </p>
+        <h1 id="heroTitle">The first <span class="marker" style="--marker:var(--yellow)">friendly face</span> on your site.</h1>
+        <p class="hero__lead">
+          Sprite answers questions, even the roundabout ones. He gives directions and collects
+          details, and he shows how he feels about it, with 38 expressions in five
+          colours. He's a small rounded triangle with no dependencies, and he can be
+          connected to AI when your script runs out.
+        </p>
+        <div class="hero__actions">
+          <button class="button button--primary" type="button" id="sayHi">Say hi to Sprite</button>
+          <a class="button" href="#uses">See where he works</a>
+        </div>
       </div>
-      <div class="top__meta">
-        <strong>github.com/luishowin/sprite</strong><br>
-        Sprite 3.0 · no dependencies<br>
-        <span id="systemMotion">Motion: checking...</span>
+
+      <div class="stage">
+        <div class="stage__blob" id="stageBlob">
+          <i class="confetti confetti--1" aria-hidden="true"></i>
+          <i class="confetti confetti--2" aria-hidden="true"></i>
+          <i class="confetti confetti--3" aria-hidden="true"></i>
+          <i class="confetti confetti--4" aria-hidden="true"></i>
+          <i class="confetti confetti--5" aria-hidden="true"></i>
+          <p class="bubble" id="heroBubble" aria-live="polite">Hi there! I'm Sprite.</p>
+          <div class="sprite-character hero-sprite" id="heroSprite" aria-hidden="true"></div>
+        </div>
+        <div class="mood-buttons" role="group" aria-label="Try an expression">
+          <button class="mood-button" type="button" style="--tone:var(--green)" data-emotion="waving" data-line="Hi there! I'm Sprite." data-stage="var(--green-soft)" aria-pressed="true">Wave</button>
+          <button class="mood-button" type="button" style="--tone:var(--yellow)" data-emotion="directions" data-line="Shoes? Level two, left of the fountain." data-stage="var(--yellow-soft)" aria-pressed="false">Directions</button>
+          <button class="mood-button" type="button" style="--tone:var(--coral)" data-emotion="searching" data-line="Hang on, let me look that up." data-stage="var(--coral-soft)" aria-pressed="false">Search</button>
+          <button class="mood-button" type="button" style="--tone:var(--blue)" data-emotion="presenting" data-line="Here's how it works, step by step." data-stage="var(--blue-soft)" aria-pressed="false">Explain</button>
+          <button class="mood-button" type="button" style="--tone:var(--pink)" data-emotion="confused" data-line="Hmm. Could you say that another way?" data-stage="var(--pink-soft)" aria-pressed="false">Huh?</button>
+        </div>
       </div>
-    </header>
+    </section>
 
-    <div class="layout">
-      <div class="stack">
-        <section class="card">
-          <h2>Expressions</h2>
-          <p class="card__hint">Select a persistent state. The live widget also updates.</p>
-          <div class="emotion-grid" id="emotionGrid"></div>
-        </section>
+    <section class="section" id="moods" aria-labelledby="moodsTitle">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="kicker">Five moods, one face</span>
+          <h2 id="moodsTitle">You can tell how he's doing <span class="marker" style="--marker:var(--pink)">at a glance.</span></h2>
+          <p>Each expression comes with a colour, a pose and sometimes a prop. Visitors read his mood before they read his words.</p>
+        </div>
+        <div class="moods">
+          <article class="mood" style="--tone:var(--green);--tone-soft:var(--green-soft)">
+            <div class="sprite-character" data-sprite-manual data-preview="success" aria-hidden="true"></div>
+            <h3>Green</h3>
+            <p>Happy, done, glad you asked.</p>
+            <span class="mood__hex">#8BCB9B</span>
+          </article>
+          <article class="mood" style="--tone:var(--blue);--tone-soft:var(--blue-soft)">
+            <div class="sprite-character" data-sprite-manual data-preview="reading" aria-hidden="true"></div>
+            <h3>Blue</h3>
+            <p>Calm: reading, listening, explaining.</p>
+            <span class="mood__hex">#8ED1E1</span>
+          </article>
+          <article class="mood" style="--tone:var(--coral);--tone-soft:var(--coral-soft)">
+            <div class="sprite-character" data-sprite-manual data-preview="searching" aria-hidden="true"></div>
+            <h3>Coral</h3>
+            <p>On it: searching, pointing, focused.</p>
+            <span class="mood__hex">#F5836B</span>
+          </article>
+          <article class="mood" style="--tone:var(--yellow);--tone-soft:var(--yellow-soft)">
+            <div class="sprite-character" data-sprite-manual data-preview="directions" aria-hidden="true"></div>
+            <h3>Yellow</h3>
+            <p>Curious, thinking, showing the way.</p>
+            <span class="mood__hex">#FFD45E</span>
+          </article>
+          <article class="mood" style="--tone:var(--pink);--tone-soft:var(--pink-soft)">
+            <div class="sprite-character" data-sprite-manual data-preview="confused" aria-hidden="true"></div>
+            <h3>Pink</h3>
+            <p>Unsure, concerned or caring.</p>
+            <span class="mood__hex">#F6B4B6</span>
+          </article>
+        </div>
+      </div>
+    </section>
 
-        <section class="card">
-          <h2>State sheet</h2>
-          <p class="card__hint">All 38 expressions in reference-sheet order: mood colour, pose, face and prop. Select an expression above to see it on the live widget.</p>
-          <div class="state-sheet" id="stateSheet"></div>
-        </section>
+    <section class="section uses-band" id="uses" aria-labelledby="usesTitle">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="kicker">Where Sprite works</span>
+          <h2 id="usesTitle">Anywhere people ask <span class="marker" style="--marker:var(--blue)">"where"</span> or <span class="marker" style="--marker:var(--green)">"how"</span>.</h2>
+          <p>He's the first line of help, before anyone has to wait for a person. These are simplified sketches of what he could do.</p>
+        </div>
 
-        <section class="card">
-          <h2>Motion playback</h2>
-          <p class="card__hint">One-shot reactions, blinking and the idle glance.</p>
-          <div class="actions">
-            <button class="action" type="button" data-action="blink">Blink once</button>
-            <button class="action" type="button" data-action="double-blink">Double blink</button>
-            <button class="action" type="button" data-action="look">Look around</button>
-            <button class="action" type="button" data-action="bounce-excited">Excited bounce</button>
-            <button class="action" type="button" data-action="bounce-happy">Happy bounce</button>
-            <button class="action" type="button" data-action="bounce-proud">Proud nod</button>
-            <button class="action" type="button" data-action="wave">Wave</button>
-            <button class="action" type="button" data-action="play-intro">Play intro</button>
-          </div>
-          <div class="field-row">
-            <label for="transitionRange">Transition</label>
-            <input id="transitionRange" type="range" min="0" max="600" step="20" value="260" style="flex:1;min-width:160px">
-            <output id="transitionOutput" for="transitionRange">260ms</output>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>Temporary expression</h2>
-          <p class="card__hint">Plays once and returns to the persistent base state.</p>
-          <div class="field-row">
-            <label for="temporaryEmotion">Emotion</label>
-            <select id="temporaryEmotion"></select>
-            <label for="temporaryDuration">Duration</label>
-            <input id="temporaryDuration" type="number" min="300" max="12000" step="100" value="2200" style="width:90px">
-            <button class="play-button" id="playTemporary" type="button">Play</button>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>Manual geometry</h2>
-          <p class="card__hint">Independent eye and arm values, straight onto the SVG. Arm angles are degrees away from the body. The preview is deliberately not connected to the emotion controller.</p>
-          <div class="manual-layout">
-            <div class="manual-stage">
-              <div class="sprite-character manual-face" id="manualFace" data-sprite-manual aria-hidden="true"></div>
-            </div>
-            <div>
-              <div class="sliders" id="manualSliders"></div>
-              <div class="field-row">
-                <button class="action action--quiet" type="button" id="resetGeometry">Reset geometry</button>
-                <button class="action action--quiet" type="button" id="loadNeutralGeometry">Load neutral</button>
+        <div class="uses">
+          <!-- Mall map -->
+          <article class="use" style="--tone:var(--yellow);--tone-soft:var(--yellow-soft)">
+            <span class="use__tag">Directions</span>
+            <h3>Digital mall maps</h3>
+            <p>On a kiosk or a phone, a shopper asks for a shop, the toilets or the nearest exit. Sprite draws the way.</p>
+            <figure class="mock" role="img" aria-label="Sketch of a mall map kiosk. Sprite holds a signpost and says the shoe shop is up the escalator, second on the left.">
+              <div class="mock__bar"><span>Maple Square · Level 1</span><small>Find a store</small></div>
+              <svg class="map" viewBox="0 0 300 150" aria-hidden="true">
+                <rect x="1" y="1" width="298" height="148" rx="14" fill="#FFF7EA" stroke="#1F3347" stroke-width="2"/>
+                <rect x="14" y="14" width="74" height="46" rx="8" fill="#DCF2F7" stroke="#1F3347" stroke-width="1.5"/>
+                <rect x="98" y="14" width="74" height="46" rx="8" fill="#FCE6E7" stroke="#1F3347" stroke-width="1.5"/>
+                <rect x="182" y="14" width="104" height="46" rx="8" fill="#FFD45E" stroke="#1F3347" stroke-width="2.5"/>
+                <rect x="14" y="92" width="96" height="44" rx="8" fill="#DDF1E2" stroke="#1F3347" stroke-width="1.5"/>
+                <rect x="196" y="92" width="90" height="44" rx="8" fill="#FDE1DA" stroke="#1F3347" stroke-width="1.5"/>
+                <circle cx="152" cy="112" r="15" fill="#DCF2F7" stroke="#1F3347" stroke-width="1.5"/>
+                <g font-family="Nunito, sans-serif" font-weight="800" font-size="10" fill="#1F3347" text-anchor="middle">
+                  <text x="51" y="41">Books</text>
+                  <text x="135" y="41">Pharmacy</text>
+                  <text x="234" y="41">Shoe Lab</text>
+                  <text x="62" y="118">Food court</text>
+                  <text x="241" y="118">Cinema</text>
+                  <text x="152" y="115" font-size="8">Fountain</text>
+                </g>
+                <path d="M118 128 C 118 80, 150 76, 196 76 S 232 72, 234 62" fill="none" stroke="#F5836B" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+                <circle cx="118" cy="130" r="6" fill="#F5836B" stroke="#1F3347" stroke-width="2"/>
+                <text x="128" y="146" font-family="Nunito, sans-serif" font-weight="800" font-size="8.5" fill="#1F3347">You are here</text>
+              </svg>
+              <div class="mock__helper">
+                <div class="sprite-character demo-sprite" data-sprite-manual data-preview="directions" aria-hidden="true"></div>
+                <p class="bubble">Shoe Lab is past the fountain, on your right. Follow the dots!</p>
               </div>
-            </div>
-          </div>
-        </section>
-      </div>
+            </figure>
+          </article>
 
-      <div class="stack">
-        <section class="card">
-          <h2>Preview</h2>
-          <p class="card__hint">Actual production sizes: a standing figure on the 57px pill, a 44px guide beside replies and the same standing figure on the panel header bar.</p>
-          <div class="preview-row">
-            <div class="preview">
-              <div class="preview__stage">
-                <div class="sprite-character" style="width:44px;height:53px" aria-hidden="true"></div>
-              </div>
-              <div class="preview__caption">44px guide</div>
-            </div>
-            <div class="preview preview--pill">
-              <div class="preview__stage">
-                <div class="preview__pill">
-                  <div class="sprite-character" aria-hidden="true"></div>
-                  <span>I'm Sprite. Need a hand?</span>
+          <!-- Shopping -->
+          <article class="use" style="--tone:var(--coral);--tone-soft:var(--coral-soft)">
+            <span class="use__tag">Product help</span>
+            <h3>Shopping websites</h3>
+            <p>Sizing, delivery and returns: the questions people ask right before they buy, answered there and then.</p>
+            <figure class="mock" role="img" aria-label="Sketch of a product page for running shoes. Sprite holds an info card and says they run half a size small.">
+              <div class="mock__bar"><span>trailshop</span><small>Bag (1)</small></div>
+              <div class="product">
+                <div class="product__image" aria-hidden="true">
+                  <svg width="70" height="40" viewBox="0 0 70 40"><path d="M4 30c0-8 6-12 12-14l10-10c3-3 7-2 9 1l6 9c8 1 18 4 23 8 4 3 3 9-2 9H8c-3 0-4-1-4-3z" fill="#F5836B" stroke="#1F3347" stroke-width="2" stroke-linejoin="round"/><path d="M4 32h62" stroke="#1F3347" stroke-width="2"/><path d="M24 14l5 5M29 10l5 5" stroke="#1F3347" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <div class="product__name">Trailwalk Runner</div>
+                  <div class="product__price">$89</div>
+                  <div class="sizes"><span>40</span><span>41</span><span class="is-picked">42</span><span>43</span></div>
                 </div>
               </div>
-              <div class="preview__caption">57px pill</div>
+              <div class="add">Add to bag</div>
+              <div class="mock__helper">
+                <div class="sprite-character demo-sprite" data-sprite-manual data-preview="presenting" aria-hidden="true"></div>
+                <p class="bubble">These run half a size small. Most people go one up, so try 43.</p>
+              </div>
+            </figure>
+          </article>
+
+          <!-- Learning -->
+          <article class="use" style="--tone:var(--green);--tone-soft:var(--green-soft)">
+            <span class="use__tag">Hints</span>
+            <h3>Learning apps</h3>
+            <p>A nudge instead of the answer. He notices a wrong turn and offers the next small step.</p>
+            <figure class="mock" role="img" aria-label="Sketch of a maths lesson. The learner picked a wrong answer, and Sprite holds a light bulb and gives a hint.">
+              <div class="mock__bar"><span>Fractions · Lesson 4</span><small>7 of 11</small></div>
+              <div class="progress"><i></i></div>
+              <div class="question">½ + ¼ = ?</div>
+              <div class="answers"><span class="is-wrong">2/6</span><span>¾</span><span>⅓</span></div>
+              <div class="mock__helper">
+                <div class="sprite-character demo-sprite" data-sprite-manual data-preview="realized" aria-hidden="true"></div>
+                <p class="bubble">Close! Make the bottoms match first: ½ is the same as 2/4.</p>
+              </div>
+            </figure>
+          </article>
+
+          <!-- Docs -->
+          <article class="use" style="--tone:var(--blue);--tone-soft:var(--blue-soft)">
+            <span class="use__tag">Documentation</span>
+            <h3>Dev docs &amp; help centres</h3>
+            <p>Developers ask how to do something, and Sprite finds the page and the snippet for them.</p>
+            <figure class="mock" role="img" aria-label="Sketch of an API documentation page about authentication. Sprite reads a map and explains where the token goes.">
+              <div class="mock__bar"><span>Acme API docs</span><small>v2</small></div>
+              <div class="docs">
+                <div class="docs__nav" aria-hidden="true">
+                  <span>Quick start</span>
+                  <span class="is-current">Auth</span>
+                  <span>Webhooks</span>
+                  <span>Errors</span>
+                </div>
+                <div class="docs__body">
+                  <h4>Authentication</h4>
+                  <div class="line"></div>
+                  <div class="line" style="width:70%"></div>
+                  <pre>GET /v2/me
+<b>Authorization:</b>
+  <b>Bearer $TOKEN</b></pre>
+                </div>
+              </div>
+              <div class="mock__helper">
+                <div class="sprite-character demo-sprite" data-sprite-manual data-preview="reading" aria-hidden="true"></div>
+                <p class="bubble">Your token goes in the Authorization header. Want the Node version?</p>
+              </div>
+            </figure>
+          </article>
+
+          <!-- Help desk -->
+          <article class="use" style="--tone:var(--pink);--tone-soft:var(--pink-soft)">
+            <span class="use__tag">Collecting details</span>
+            <h3>Support desks</h3>
+            <p>He asks the right questions one at a time, so the person who takes over already has the whole story.</p>
+            <figure class="mock" role="img" aria-label="Sketch of a support chat. Sprite holds a clipboard, asks for an order number and what went wrong, and fills in a ticket.">
+              <div class="mock__bar"><span>Help</span><small>Usually replies in 2 min</small></div>
+              <div class="thread">
+                <p class="msg msg--sprite">What's your order number?</p>
+                <p class="msg msg--you">A-20931</p>
+                <p class="msg msg--sprite">Thanks. What went wrong?</p>
+                <div class="chips" aria-hidden="true"><span>Arrived damaged</span><span>Wrong item</span><span>Late</span></div>
+                <dl class="ticket"><dt>Order</dt><dd>A-20931</dd><dt>Issue</dt><dd>…</dd></dl>
+              </div>
+              <div class="mock__helper">
+                <div class="sprite-character demo-sprite" data-sprite-manual data-preview="writing-creating" aria-hidden="true"></div>
+                <p class="bubble">I'll pass this to a person with everything filled in.</p>
+              </div>
+            </figure>
+          </article>
+
+          <!-- Anywhere -->
+          <article class="use use--more" style="--tone:var(--yellow)">
+            <span class="use__tag">And more</span>
+            <h3>Wherever a first question gets asked</h3>
+            <p>Give him your facts, your pages and a voice that fits. The rounded triangle stays the same.</p>
+            <div class="places">
+              <span>Airports</span><span>Hospitals</span><span>Museums</span><span>Banking apps</span><span>Campuses</span>
+              <span>Hotels</span><span>Government services</span><span>Onboarding flows</span><span>Event venues</span><span>Portfolios</span>
             </div>
-          </div>
-          <div class="preview preview--panel" style="margin-top:12px">
-            <div class="preview__stage">
-              <div class="preview__bar">
-                <div class="sprite-character" aria-hidden="true"></div>
-                <span class="preview__name">Sprite</span>
-                <span class="status-dot"></span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ai" id="ai" aria-labelledby="aiTitle">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="kicker">Connect him to AI</span>
+          <h2 id="aiTitle">Scripted when it matters. <span class="marker" style="--marker:var(--coral)">Smart</span> when it helps.</h2>
+          <p>
+            Out of the box, Sprite runs on a script: greetings, directions and the answers you write, with no server needed.
+            Connect him to an AI model and he can also handle the questions you didn't script: follow-ups, odd phrasing,
+            "is this the right one for me?". He still stays inside your domain.
+          </p>
+        </div>
+
+        <div class="ai__grid">
+          <ul class="points">
+            <li class="point" style="--tone:var(--green)">
+              <span class="point__icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0"/><path d="M12 4v16M4 12h16"/></svg>
+              </span>
+              <div>
+                <h3>Your facts, your limits</h3>
+                <p>The prompt lives on your server, along with your site's facts. Sprite answers inside that domain, and when a question falls outside it he says so politely.</p>
+              </div>
+            </li>
+            <li class="point" style="--tone:var(--yellow)">
+              <span class="point__icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              </span>
+              <div>
+                <h3>The key stays secret</h3>
+                <p>A tiny proxy (the included Cloudflare Worker) holds the API key. The browser only ever talks to your proxy, never to the model provider.</p>
+              </div>
+            </li>
+            <li class="point" style="--tone:var(--blue)">
+              <span class="point__icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+              </span>
+              <div>
+                <h3>Expressive replies</h3>
+                <p>The model chooses an expression for each answer from an allowed list, so Sprite waves, points or looks puzzled at the right moment.</p>
+              </div>
+            </li>
+            <li class="point" style="--tone:var(--pink)">
+              <span class="point__icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>
+              </span>
+              <div>
+                <h3>Falls back gracefully</h3>
+                <p>If the model can't be reached, Sprite goes back to his script, so visitors still get an answer.</p>
+              </div>
+            </li>
+          </ul>
+
+          <figure class="chat-demo" role="img" aria-label="Example chat on a shoe shop. A scripted greeting, an AI answer to an unscripted question, and a polite refusal of an off-topic question.">
+            <div class="chat-demo__head">
+              <div class="sprite-character" data-sprite-manual data-preview="waving" aria-hidden="true"></div>
+              <strong>Sprite</strong>
+              <span>trailshop.example</span>
+            </div>
+            <div class="thread">
+              <div class="row">
+                <div class="sprite-character" data-sprite-manual data-preview="welcoming" aria-hidden="true"></div>
+                <div><span class="badge badge--script">Script</span><p class="msg msg--sprite" style="background:var(--yellow-soft)">Hi! Ask me about sizes, delivery or returns.</p></div>
+              </div>
+              <p class="msg msg--you">I walk a lot for work and my feet are wide. Which shoe would you recommend?</p>
+              <div class="row">
+                <div class="sprite-character" data-sprite-manual data-preview="presenting" aria-hidden="true"></div>
+                <div><span class="badge badge--ai">AI</span><p class="msg msg--sprite" style="background:var(--blue-soft)">The Trailwalk comes in a wide fit and has our softest sole. Shall I show you the wide sizes?</p></div>
+              </div>
+              <p class="msg msg--you">Cool. Who wins the football tonight?</p>
+              <div class="row">
+                <div class="sprite-character" data-sprite-manual data-preview="unsure" aria-hidden="true"></div>
+                <div><span class="badge badge--limit">Stays on topic</span><p class="msg msg--sprite">That's outside what I know here, sorry! I can help with orders, sizing and returns.</p></div>
               </div>
             </div>
-            <div class="preview__caption">Panel header</div>
-          </div>
-        </section>
+          </figure>
+        </div>
 
-        <section class="card">
-          <h2>Idle &amp; sleep</h2>
-          <p class="card__hint">Real timings are 5–10s to a glance and 60s to sleep. Speed them up here.</p>
-          <div class="actions">
-            <button class="action" type="button" data-action="idle-look">Idle glance</button>
-            <button class="action" type="button" data-action="sleep">Sleep</button>
-            <button class="action" type="button" data-action="wake">Wake</button>
-            <button class="action" type="button" data-action="neutral">Neutral</button>
-            <button class="action" type="button" data-action="fast-idle">Start fast idle</button>
-            <button class="action action--quiet" type="button" data-action="restore-idle">Restore timings</button>
-          </div>
-          <div class="state" id="statePanel">
-            <div class="state__item"><span class="state__label">Emotion</span><span class="state__value" id="stateEmotion">neutral</span></div>
-            <div class="state__item"><span class="state__label">Priority</span><span class="state__value" id="statePriority">1</span></div>
-            <div class="state__item"><span class="state__label">Base</span><span class="state__value" id="stateBase">neutral</span></div>
-            <div class="state__item"><span class="state__label">Sleep in</span><span class="state__value" id="stateSleep">60s</span></div>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>Accessibility</h2>
-          <p class="card__hint">The site honours the system preference automatically. Override it here.</p>
-          <button class="toggle" type="button" id="reducedMotionToggle" aria-pressed="false">
-            <span>Emulate reduced motion</span>
-            <span class="toggle__state"><span class="toggle__dot"></span><span id="reducedMotionLabel">off</span></span>
-          </button>
-          <p class="note">
-            Reduced motion stops blinking, looking around, bounce and breathing. Emotion changes still happen.
-          </p>
-        </section>
-
-        <section class="card">
-          <h2>Console</h2>
-          <p class="card__hint">The same API used by the site.</p>
-          <p style="margin:0;color:#BDBDBD;font-size:11px">
-            <code>SpriteEmotion.setEmotion('excited', { duration: 1800 })</code><br><br>
-            <code>document.dispatchEvent(new CustomEvent('sprite:emotion', { detail: { emotion: 'smug-proud' } }))</code>
-          </p>
-        </section>
+        <div class="flow" aria-label="How a message travels">
+          <span class="flow__step" style="--tone:var(--green)">Visitor<small>asks anything</small></span>
+          <span class="flow__arrow" aria-hidden="true">→</span>
+          <span class="flow__step" style="--tone:var(--yellow)">Sprite<small>sprite.js on your page</small></span>
+          <span class="flow__arrow" aria-hidden="true">→</span>
+          <span class="flow__step" style="--tone:var(--pink)">Your proxy<small>key + site facts + rules</small></span>
+          <span class="flow__arrow" aria-hidden="true">→</span>
+          <span class="flow__step" style="--tone:var(--blue)">AI model<small>answer + expression</small></span>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <footer class="footer">
-      <span>Sprite is a small circle with strong opinions.</span>
-      <span><a href="README.md">README</a> · <a href="worker/README.md">Worker</a> · MIT</span>
-    </footer>
+    <section class="section" id="start" aria-labelledby="startTitle">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="kicker">Get started</span>
+          <h2 id="startTitle">Two files. <span class="marker" style="--marker:var(--green)">No dependencies.</span></h2>
+          <p>Sprite adds his own launcher and chat panel. You don't need to add any other markup.</p>
+        </div>
+        <div class="steps">
+          <div class="step" style="--tone:var(--green)">
+            <span class="step__num">1</span>
+            <h3>Drop him in</h3>
+            <p>Add <code>sprite.css</code> and <code>sprite.js</code> to any page. He shows up on the pill, ready to wave.</p>
+          </div>
+          <div class="step" style="--tone:var(--yellow)">
+            <span class="step__num">2</span>
+            <h3>Write his script</h3>
+            <p>Set his greeting, quick chips, launcher lines and the four-beat introduction to fit your site.</p>
+          </div>
+          <div class="step" style="--tone:var(--blue)">
+            <span class="step__num">3</span>
+            <h3>Give him a brain</h3>
+            <p>Optional: deploy the Worker, add your API key as a secret and point <code>apiUrl</code> at it.</p>
+          </div>
+        </div>
+<pre class="code"><code><span class="t">&lt;link</span> <span class="k">rel</span>=<span class="s">"stylesheet"</span> <span class="k">href</span>=<span class="s">"sprite.css"</span><span class="t">&gt;</span>
+<span class="t">&lt;script&gt;</span>
+  window.SPRITE_CONFIG = {
+    <span class="k">apiUrl</span>: <span class="s">'https://your-worker.example.workers.dev'</span>, <span class="c">// optional: the AI brain</span>
+    <span class="k">greeting</span>: <span class="s">'Hi! Ask me about orders, sizes or returns.'</span>,
+    <span class="k">chips</span>: [<span class="s">'Track my order'</span>, <span class="s">'Size guide'</span>, <span class="s">'Returns'</span>],
+    <span class="k">pillTexts</span>: [<span class="s">"I'm Sprite. Need a hand?"</span>, <span class="s">'Looking for something?'</span>],
+  };
+<span class="t">&lt;/script&gt;</span>
+<span class="t">&lt;script</span> <span class="k">src</span>=<span class="s">"sprite.js"</span><span class="t">&gt;&lt;/script&gt;</span></code></pre>
+      </div>
+    </section>
   </main>
 
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <span><span class="wordmark" style="font-size:22px">Sprite</span>&nbsp; A small rounded triangle with strong opinions.</span>
+      <span class="footer__links">
+        <a href="workbench.html">Workbench</a>
+        <a href="README.md">README</a>
+        <a href="worker/README.md">AI Worker</a>
+        <a href="https://github.com/luishowin/sprite">GitHub</a>
+        <span>MIT</span>
+      </span>
+    </div>
+  </footer>
+
   <script>
-    window.SPRITE_CONFIG = { apiUrl: '' };
+    window.SPRITE_CONFIG = {
+      apiUrl: '',
+      chips: ['Who are you?', 'Tell me a joke', 'Dance!', 'Got any secrets?'],
+    };
   </script>
   <script src="sprite.js"></script>
-  <script src="demo/playground.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // Static illustrations: each one is painted once in its expression.
+      document.querySelectorAll('[data-preview]').forEach(function (el) {
+        SpriteEmotion.renderPreview(el, el.getAttribute('data-preview'));
+      });
+
+      var bubble = document.getElementById('heroBubble');
+      var blob = document.getElementById('stageBlob');
+      var buttons = document.querySelectorAll('.mood-button');
+
+      function act(btn) {
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        SpriteEmotion.setEmotion(btn.getAttribute('data-emotion'), { duration: 4000, priority: 30, force: true });
+        bubble.textContent = btn.getAttribute('data-line');
+        blob.style.setProperty('--stage', btn.getAttribute('data-stage'));
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () { act(btn); });
+      });
+
+      // Hovering the big Sprite gets a wave, like the one on the pill.
+      var hero = document.getElementById('heroSprite');
+      hero.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        if (SpriteEmotion.isSleeping()) { SpriteEmotion.wake(); return; }
+        SpriteEmotion.setEmotion('waving', { duration: 1800, priority: 6 });
+      });
+      hero.addEventListener('click', function () { act(buttons[0]); });
+
+      document.getElementById('sayHi').addEventListener('click', function () {
+        SpriteChat.open();
+      });
+    })();
+  </script>
 </body>
 </html>

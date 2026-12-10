@@ -1386,6 +1386,7 @@ const SpriteChat = (() => {
     }
 
     rotatePillText();
+    initPillHover();
     initScrollTrigger();
     autoGrow();
     requestAnimationFrame(updateChatFade);
@@ -1418,6 +1419,28 @@ const SpriteChat = (() => {
         SpriteEmotion.setEmotion('waving', { duration: 2400, priority: 6 });
       }
     }, 700);
+  }
+
+  /* ── Pill hover ── */
+
+  /* A mouse over Sprite (on the pill, on the panel header or beside the
+     replies) gets a wave to go with the CSS hop; a sleeping Sprite wakes up
+     instead. The wave is low priority, so it never interrupts him typing or
+     thinking. Touch has no hover, so it is left alone. */
+  function initPillHover() {
+    var lastWave = 0;
+    var targets = document.querySelectorAll(
+      '#spritePill .sprite-character, #panelSprite, #spriteGuide');
+    Array.prototype.forEach.call(targets, function (sprite) {
+      sprite.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        if (SpriteEmotion.isSleeping()) { SpriteEmotion.wake(); return; }
+        var now = Date.now();
+        if (now - lastWave < 1500) return;
+        lastWave = now;
+        SpriteEmotion.setEmotion('waving', { duration: 1800, priority: 6 });
+      });
+    });
   }
 
   /* ── Pill Text ── */

@@ -434,8 +434,35 @@
   transform: translateY(-5px);
 }
 
-#sprite-widget .sprite-pill:hover .sprite-character {
-  transform: translateY(-3px);
+/* The label rests grey and turns white when the pill is hovered or
+   focused. */
+#sprite-widget .sprite-pill .pill-text { transition: color 200ms ease; }
+
+@media (hover: hover) {
+  #sprite-widget .sprite-pill .pill-text { color: var(--sw-muted); }
+  #sprite-widget .sprite-pill:hover .pill-text { color: var(--sw-ink); }
+}
+
+#sprite-widget .sprite-pill:focus-visible .pill-text { color: var(--sw-ink); }
+
+/* Hovering Sprite himself (on the pill, on the panel header or beside the
+   replies) makes him hop: crouch, spring up, land with a squash and settle.
+   sprite.js adds a wave on the same hover. */
+@media (hover: hover) {
+  #sprite-widget .sprite-pill .sprite-character:hover,
+  #sprite-widget .panel-avatar:hover,
+  #sprite-widget .sprite-guide:hover {
+    transform-origin: 50% 100%;
+    animation: spritePillHop 640ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+}
+
+@keyframes spritePillHop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  14% { transform: translateY(0) scale(1.08, 0.9); }
+  38% { transform: translateY(-18%) scale(0.94, 1.07); }
+  62% { transform: translateY(0) scale(1.06, 0.93); }
+  80% { transform: translateY(-3%) scale(0.99, 1.01); }
 }
 
 @media (max-width: 768px) {

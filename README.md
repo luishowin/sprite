@@ -27,8 +27,12 @@ python3 -m http.server 8130
 # http://127.0.0.1:8130/
 ```
 
-The demo is the character workbench. It contains the 38-state sheet, the
-live widget, animation playback (including the introduction), idle timing
+`index.html` is the home page: Sprite's moods, sketches of where he can work
+(mall maps, shops, learning apps, docs, support desks), how the AI connection
+works and how to install him. The live widget runs on it.
+
+`workbench.html` is the character workbench. It contains the 38-state sheet,
+the live widget, animation playback (including the introduction), idle timing
 controls, reduced-motion emulation and the eye and arm sliders.
 
 The demo runs offline. It sets `apiUrl` to an empty string before loading the
@@ -341,7 +345,8 @@ HTML and templates. Review and test the site afterwards.
 ```text
 sprite.js                 widget, controller, offline dialogue engine
 sprite.css                body rig, widget chrome, responsive and motion rules
-index.html                public demo and development playground
+index.html                home page
+workbench.html            character workbench
 demo/playground.js        workbench logic
 demo/fonts/               IBM Plex Mono for the demo
 design/figma/             source exports and token notes

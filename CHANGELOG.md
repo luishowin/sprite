@@ -14,11 +14,21 @@
 - Sprite now stands on the launcher pill and waves when it appears. A
   full-body guide stands beside his newest reply, and he stands on the panel
   header bar with his head above its top edge.
+- New home page in Sprite's mood colours with Fredoka and Nunito type: an
+  interactive hero, the five moods, sketches of uses (mall maps, shopping,
+  learning apps, dev docs, support desks), the AI connection and setup. The
+  workbench moved to `workbench.html`.
+- Added Open Graph and Twitter card tags with a link preview image
+  (`demo/og-image.png`).
 - The chat panel grows out of the launcher pill and shrinks back into it.
   The morph starts from the pill's measured position and shape, so it stays
   anchored wherever the pill is.
 - The launcher pill keeps one width, that of its longest prompt, and the
   prompts crossfade in place instead of resizing it.
+- Hovering Sprite on the launcher pill, the panel header or beside the
+  replies makes him hop and wave, or wakes him
+  if he is asleep, instead of lifting him 3px. The pill's label rests grey
+  and turns white when the pill is hovered.
 - Added a choreographed self-introduction on first open, configurable with
   `intro`, and `SpriteChat.playIntro()` to replay it.
 - Added `palette` and `color` options and the `--sprite-line` custom property.
