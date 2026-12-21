@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- A site can bring its own offline script with `dialogues` and `fallbacks`,
+  so Sprite still answers without a Worker. Patterns are regular expressions
+  or plain words; answers are written like the live brain's, with **bold**,
+  `[links](url)` and `- ` lists.
+- The offline engine scores every topic instead of taking the first that
+  matches, so a greeting no longer hides the question after it, and the
+  answers in a topic take turns instead of being drawn at random.
+- Replies may link to the page's own site wherever it is served.
 - Redrew Sprite as a rounded triangle with arms and legs, after the new
   reference sheets. Each expression now sets a mood colour (green, blue,
   coral, yellow, pink), a pose, a face with a mouth and, where it helps, a

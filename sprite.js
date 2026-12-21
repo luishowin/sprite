@@ -1710,6 +1710,7 @@ const SpriteChat = (() => {
 
   function isAllowedUrl(url) {
     if (/^\//.test(url)) return true;
+    if (url.indexOf(window.location.origin + '/') === 0 && /^https?:/i.test(url)) return true;
     if (/^#[\w-]*$/.test(url)) return true;
     if (/^https:\/\/(www\.)?beben\.design(\/|$)/i.test(url)) return true;
     if (/^https:\/\/wa\.me\/\d+$/i.test(url)) return true;
@@ -1846,17 +1847,60 @@ const SpriteChat = (() => {
 
   /* ── Response Engine (offline fallback) ── */
 
-  function getResponse(input) {
-    var lower = input.toLowerCase().trim();
-    for (var key in dialogues) {
-      var category = dialogues[key];
-      for (var i = 0; i < category.patterns.length; i++) {
-        if (category.patterns[i].test(lower)) {
-          return category.responses[Math.floor(Math.random() * category.responses.length)];
-        }
-      }
+  /* A site brings its own script with SPRITE_CONFIG.dialogues, in the shape
+     of the Beben set above, and SPRITE_CONFIG.fallbacks for anything it does
+     not cover. Its answers are written like the live brain's: plain text with
+     **bold**, [links](url) and "- " lists. Null means there is no script. */
+  function script() {
+    if (SPRITE_CONFIG.dialogues) {
+      return {
+        topics: SPRITE_CONFIG.dialogues,
+        fallbacks: SPRITE_CONFIG.fallbacks || [{
+          text: SPRITE_CONFIG.offlineText || "I'm not sure about that one.",
+          emotion: 'curious',
+        }],
+        site: true,
+      };
     }
-    return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+    if (SPRITE_CONFIG.offline === false) return null;
+    return { topics: dialogues, fallbacks: fallbacks, site: false };
+  }
+
+  function asPattern(p) {
+    if (p instanceof RegExp) return p;
+    return new RegExp('\\b' + String(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+  }
+
+  /* Every topic is scored, not only the first that matches, so "hi, can I
+     try it?" is about trying it and not a greeting. A pattern scores more
+     the more of the question it matched; a topic may set its own weight. */
+  function bestTopic(topics, lower) {
+    var best = null, bestScore = 0;
+    for (var key in topics) {
+      var topic = topics[key], total = 0;
+      (topic.patterns || []).forEach(function (p) {
+        var m = lower.match(asPattern(p));
+        if (m) total += 1 + m[0].length / 8;
+      });
+      total *= topic.weight || 1;
+      if (total > bestScore) { best = key; bestScore = total; }
+    }
+    return best;
+  }
+
+  /* Answers take turns, so asking twice does not repeat the same words. */
+  var turns = {};
+  function nextOf(key, list) {
+    var i = turns[key] === undefined ? 0 : (turns[key] + 1) % list.length;
+    turns[key] = i;
+    return list[i];
+  }
+
+  function getResponse(input, set) {
+    var lower = input.toLowerCase().trim();
+    var key = bestTopic(set.topics, lower);
+    if (key !== null) return nextOf('t:' + key, set.topics[key].responses);
+    return nextOf('fallback', set.fallbacks);
   }
 
   function respondLocally(text) {
@@ -1865,7 +1909,8 @@ const SpriteChat = (() => {
       hideTyping();
       /* A site that is not Beben must never receive Beben's dialogue set.
          When its brain is unreachable, say so plainly instead. */
-      if (SPRITE_CONFIG.offline === false) {
+      var set = script();
+      if (!set) {
         var offlineText = SPRITE_CONFIG.offlineText ||
           "I can't reach my brain right now, but the site itself still works. Try again in a moment.";
         setStatus('offline');
@@ -1880,11 +1925,11 @@ const SpriteChat = (() => {
         }
         return;
       }
-      var response = getResponse(text);
-      var emotion = response.emotion || 'smiling';
+      var response = getResponse(text, set);
+      var emotion = SpriteEmotion.isEmotion(response.emotion) ? SpriteEmotion.normalize(response.emotion) : 'smiling';
       var duration = emotion === 'excited' ? SPRITE_CONFIG.ui.excited : emotion === 'sad' ? SPRITE_CONFIG.ui.sad : SPRITE_CONFIG.ui.default;
       SpriteChat.setEmotion(emotion, { duration: duration });
-      addMessage(response.text, 'sprite', true);
+      addMessage(set.site ? renderSpriteText(response.text) : response.text, 'sprite', true);
       pushHistory('assistant', response.text.replace(/<[^>]*>/g, ''));
       if (response.chips) showChips(response.chips);
       else {

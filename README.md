@@ -97,6 +97,8 @@ beben.design. A different site should replace them rather than inherit them:
 | `pillTexts` | five Beben lines | Rotating launcher labels; the first is shown initially. |
 | `sections` | Beben paths | Named paths for the offline engine and `navigateTo()`. |
 | `linkHosts` | none | Extra external origins the chat may link to, matched by prefix. |
+| `dialogues` | none | The site's own offline script: `{ topic: { patterns, responses, weight } }`. Replaces the Beben set, even when `offline` is `false`. |
+| `fallbacks` | `offlineText` | Answers for questions the site's script does not cover: `[{ text, emotion, chips }]`. |
 
 `Escape` closes the panel and returns focus to the launcher. External links
 open in a new tab.
