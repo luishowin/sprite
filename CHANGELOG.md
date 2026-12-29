@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Beben Design moved to bebendesign.com. The Worker and the chat's link
+  allowlist now trust only the new domain; the old one has expired.
 - Wrote down the rule for using Sprite: only to help and guide people, from a
   live AI API or a regularly updated script. It is in the README, on the home
   page and in the Worker's prompt.

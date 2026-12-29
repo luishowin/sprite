@@ -6,7 +6,7 @@ answers questions, including indirect ones, explains how things work, points
 the way and shows visitors how to reach a person. His colour and pose change
 with his mood. This repository is the standalone home of his body rig, motion
 system, chat widget and Cloudflare proxy. It is the source of truth; the copy at
-[beben.design](https://beben.design) is a vendored build.
+[bebendesign.com](https://bebendesign.com) is a vendored build.
 
 - No framework
 - No runtime dependencies
@@ -73,7 +73,7 @@ the same widget at its Worker.
 
 `your-sprite-script.js` sets `window.SPRITE_CONFIG` with your site's answers;
 copy `demo/script.js` as a starting point. Without it Sprite answers as
-beben.design, which is wrong anywhere else. The widget injects its own DOM and
+bebendesign.com, which is wrong anywhere else. The widget injects its own DOM and
 starts in its neutral state. Do not add markup to the host page.
 
 To use the live brain, define the configuration before the script:
@@ -94,7 +94,7 @@ offline, pattern-matching Sprite.
 ### Using Sprite on another site
 
 The built-in offline dialogue, page chips and launcher lines are written for
-beben.design. A different site should replace them rather than inherit them:
+bebendesign.com. A different site should replace them rather than inherit them:
 
 ```html
 <script>
@@ -374,7 +374,9 @@ key. It is not part of the browser bundle. See `worker/README.md` for the
 deployment steps. Changing the Worker requires a redeploy in the Cloudflare
 dashboard; it does not deploy from git.
 
-## Syncing into beben.design
+## Syncing into bebendesign.com
+
+The site's repository is still named `beben.design`.
 
 The website vendors `sprite.js` and `sprite.css` under `docs/assets`. The two
 files here are canonical. From this repository:

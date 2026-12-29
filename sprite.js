@@ -1199,7 +1199,7 @@ const SpriteChat = (() => {
     about: {
       patterns: [/\b(who are you|what are you|about you|your name|sprite|tell me about)\b/i],
       responses: [
-        { text: "I'm Sprite! The first friendly face you meet on beben.design. I answer questions, explain how things work and point you to the right page. And when something needs a real person, I'll show you how to reach one.", emotion: 'presenting' },
+        { text: "I'm Sprite! The first friendly face you meet on bebendesign.com. I answer questions, explain how things work and point you to the right page. And when something needs a real person, I'll show you how to reach one.", emotion: 'presenting' },
         { text: "I'm Sprite, this site's guide. Ask me something, even roughly, and I'll find the answer or the page that has it. My colour changes with my mood, in case you were wondering.", emotion: 'welcoming' },
       ],
     },
@@ -1693,7 +1693,7 @@ const SpriteChat = (() => {
     if (/^\//.test(url)) return true;
     if (url.indexOf(window.location.origin + '/') === 0 && /^https?:/i.test(url)) return true;
     if (/^#[\w-]*$/.test(url)) return true;
-    if (/^https:\/\/(www\.)?beben\.design(\/|$)/i.test(url)) return true;
+    if (/^https:\/\/(www\.)?bebendesign\.com(\/|$)/i.test(url)) return true;
     if (/^https:\/\/wa\.me\/\d+$/i.test(url)) return true;
     if (/^mailto:[^\s"<>]+$/i.test(url)) return true;
     if (/^tel:\+?[\d\s]+$/i.test(url)) return true;

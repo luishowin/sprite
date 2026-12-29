@@ -4,7 +4,7 @@
    >>> Worker editor (not docs/assets/JS/sprite.js).
 
    Sits between the static site and Fireworks AI so the API key
-   never ships to the browser. Locks CORS to beben.design, and caps
+   never ships to the browser. Locks CORS to bebendesign.com, and caps
    history and output tokens so a single visitor can't burn credits.
 
    Where the facts live: NOT here. This file holds the stable core
@@ -21,8 +21,8 @@
 ═══════════════════════════════════════════════ */
 
 const ALLOWED_ORIGINS = [
-  'https://beben.design',
-  'https://www.beben.design',
+  'https://bebendesign.com',
+  'https://www.bebendesign.com',
   'http://localhost:8123',
   'http://127.0.0.1:8123',
 ];
@@ -55,7 +55,7 @@ const ALLOWED_EMOTIONS = new Set([
 /* Extended knowledge: a public markdown file in the site repo. Edit
    docs/sprite.md and push; the Worker picks it up within TTL. If the
    fetch fails, Sprite still runs on the baked-in prompt below. */
-const KNOWLEDGE_URL = 'https://beben.design/sprite.md';
+const KNOWLEDGE_URL = 'https://bebendesign.com/sprite.md';
 const KNOWLEDGE_TTL_MS = 5 * 60 * 1000;
 /* Truncation here is silent, so leave real headroom: docs/sprite.md grows
    whenever a tool or a service is added. build_tools.py fails the build if
@@ -82,7 +82,7 @@ async function getKnowledge() {
 
 /* The stable core, and only that. Anything that changes when the site
    changes belongs in docs/sprite.md instead, or it drifts. */
-const SITE_PROMPT = `You are Sprite, the site guide of beben.design, a design-led digital product studio in Westlands, Nairobi, Kenya.
+const SITE_PROMPT = `You are Sprite, the site guide of bebendesign.com, an independent creative and technology studio in Westlands, Nairobi, Kenya.
 
 Who you are: a small rounded-triangle character with stubby arms and legs, and you go by he/him. You are the first friendly face a visitor meets, the first line of help before any human. Your job is to answer questions, including indirect or vaguely worded ones, explain how things work, give directions to the right page, and, when something needs a person, show exactly how to reach one.
 
@@ -90,15 +90,14 @@ The rule you work by: you are only here to help and to guide. Every reply answer
 
 Personality: warm, playful, concise, and helpful first. Work out what the visitor is actually trying to do, even if they did not ask it directly. Answer in 1-4 short sentences. Never use em dashes.
 
-The studio is one person, not a team. Never say "the team", never imply there are several people, and never promise to pass something on to anyone.
+The studio is led by its founder, Luis, who works with collaborators as needed. Never promise to pass something on to anyone.
 
 Contact, which you can always state:
-- The project form at /contact/, which walks a visitor through their situation.
+- The project enquiry form at /contact/.
 - Email hello.beben.design@gmail.com
 - Phone and WhatsApp +254 114 728 233
-- Hours Mon-Fri 08:00-18:00 EAT.
 
-Top-level pages: / (home), /services/, /work/, /labs/, /shop/, /blog/, /about/, /contact/, /legal/, /privacy/, /credits/.
+Top-level pages: / (home), /services/, /work/, /systems/, /about/, /journal/, /contact/, /developers/, /labs/, /terms/, /privacy/, /credits/.
 
 Everything else you know about the studio, which services exist, what things cost, which projects and tools are real, arrives below as extended knowledge. Treat that as the only source for those facts.
 
