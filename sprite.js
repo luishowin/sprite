@@ -47,8 +47,11 @@ const SPRITE_CONFIG = Object.assign({
 
   /* Site navigation used by the offline responses. */
   sections: {
-    services: '/services/', labs: '/labs/', shop: '/shop/',
-    work: '/work/', contact: '/contact/',
+    services: '/services/', pricing: '/services/#packages',
+    process: '/services/#process', support: '/services/#support',
+    faq: '/services/#faq', systems: '/systems/', developers: '/developers/',
+    work: '/work/', labs: '/labs/', journal: '/journal/', about: '/about/',
+    contact: '/contact/', privacy: '/privacy/',
   },
 
   /* The built-in offline engine answers as Beben Design. A different site
@@ -56,6 +59,13 @@ const SPRITE_CONFIG = Object.assign({
      Unreachable-brain replies then use offlineText below. */
   offline: true,
   offlineText: '',
+
+  /* Said once, before the first scripted answer, when apiUrl is set but the
+     live AI cannot be reached (no credits, an outage, a slow connection). He
+     keeps trying it, and says so again only if it fails after recovering.
+     An empty string keeps him quiet about it. */
+  limitedText: "My reasoning is a bit limited at the moment, so I'm answering from a short script. I can still point you to the right place.",
+  apiTimeout: 20000,
 
   /* First message shown in an empty conversation. Empty keeps the default. */
   greeting: '',
@@ -988,6 +998,7 @@ const SpriteChat = (() => {
 
   const HISTORY_KEY = 'sprite-history-v1';
   const INTRO_KEY = 'sprite-intro-v1';
+  const LIMITED_KEY = 'sprite-limited-v1';
 
   /* Sprite's self-introduction. Site-agnostic on purpose: it promises only
      what the widget can do. Each beat is one message and one pose. */
@@ -1108,7 +1119,7 @@ const SpriteChat = (() => {
     var el = document.getElementById('spriteStatus');
     if (!el) return;
     el.setAttribute('data-status', status);
-    var labels = { online: 'Online', waiting: 'Waiting', offline: 'Offline' };
+    var labels = { online: 'Online', waiting: 'Waiting', limited: 'Limited', offline: 'Offline' };
     var label = labels[status] || status;
     el.setAttribute('aria-label', 'Sprite is ' + label.toLowerCase());
     var text = el.querySelector('.status-text');
@@ -1130,196 +1141,215 @@ const SpriteChat = (() => {
     }
     var p = window.location.pathname;
     if (p.indexOf('/services') === 0) return ["What's the process?", 'Pricing', 'Start a project'];
-    if (p.indexOf('/shop') === 0) return ['When does the shop open?', "What's coming?", 'Services'];
+    if (p.indexOf('/systems') === 0) return ['What can a system do?', "What's the process?", 'Start a project'];
     if (p.indexOf('/labs') === 0) return ['What can the tools do?', 'Services', 'Start a project'];
     if (p.indexOf('/about') === 0) return ['What do you do?', 'Show me work', 'Start a project'];
-    if (p.indexOf('/contact') === 0) return ['Pricing', 'How long do projects take?', 'Show me work'];
-    if (p.indexOf('/work') === 0 || p.indexOf('/sprite') === 0 || p.indexOf('/kilimo-pal') === 0 ||
-        p.indexOf('/essential-watch') === 0 || p.indexOf('/rev-log') === 0)
-      return ['Tell me about the projects', 'Services', 'Start a project'];
-    if (p.indexOf('/blog') === 0) return ['What do you do?', 'Show me work', 'Start a project'];
-    return ['Services', 'Work', 'Pricing', 'Start a project'];
+    if (p.indexOf('/contact') === 0) return ['Pricing', 'How long do projects take?', 'Talk to a person'];
+    return ['Services', 'Pricing', 'Show me work', 'Start a project'];
   }
 
   /* ── Dialogues (offline fallback engine) ── */
 
+  /* Beben Design's own script. Visitors get it whenever the live brain cannot
+     be reached, so it has to be right on its own.
+     Last checked against bebendesign.com and its sprite.md: 2026-12-29. Check
+     it whenever the site changes, and at least every three months.
+     Prices stay on the Services page: point there, never quote figures. */
+
+  function go(section, label) {
+    return "<span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('" + section + "')\">" + label + '</span>';
+  }
+  const EMAIL = '<a class="nav-link-inline" href="mailto:hello.beben.design@gmail.com">hello.beben.design@gmail.com</a>';
+  const WHATSAPP = '<a class="nav-link-inline" href="https://wa.me/254114728233" target="_blank" rel="noopener">WhatsApp</a>';
+
   const dialogues = {
     greeting: {
-      patterns: [/^(hey|hello|hi|howdy|yo|sup|hiya|hola|greetings)\b/i],
+      patterns: [/^(hey|hello|hi|howdy|yo|sup|hiya|hola|greetings|good (morning|afternoon|evening))\b/i],
+      weight: 0.6,
       responses: [
-        { text: "Hey there! I'm Sprite, your guide around this site. What are you looking for?", emotion: 'waving' },
-        { text: 'Hello! Nice to meet you. I know every corner of this site. Try me!', emotion: 'welcoming' },
-        { text: "Hi! I'm basically the concierge here. Where can I point you?", emotion: 'waving' },
-        { text: "Yo! What's good? Need help finding something?", emotion: 'waving' },
+        { text: "Hey there! I'm Sprite, your guide around this site. What are you looking for?", emotion: 'waving', chips: ['Services', 'Pricing', 'Show me work'] },
+        { text: 'Hello again! Tell me what you need, even roughly, and I will point you to it.', emotion: 'welcoming', chips: ['Services', 'Pricing', 'Start a project'] },
       ],
     },
-    agreement: {
-      patterns: [/\b(you('| a)?re right|you were right|i was wrong|fair enough|i stand corrected|my mistake|my bad|i apologise|i apologize)\b/i],
+    person: {
+      patterns: [/\b(human|real person|someone|somebody|speak|talk to|call you|phone|whatsapp|email|e-mail)\b/i],
+      weight: 1.5,
       responses: [
-        { text: "I knew it. I'll be insufferable for the next two minutes.", emotion: 'smug-proud' },
-        { text: 'Correct. I shall add this to my very small trophy cabinet.', emotion: 'smug-proud' },
-        { text: "Told you. But I'm gracious about it. Mostly.", emotion: 'smug-proud' },
-      ],
-    },
-    studio: {
-      patterns: [/\b(beben|this (site|studio|company|place)|the studio|what is this)\b/i],
-      responses: [
-        { text: "Beben Design is a design-led digital product studio in Westlands, Nairobi. Research first, pixels second: UX research, UI design, brand identity, and front-end builds. Get the full picture at <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('services')\">Services</span> or see the <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('work')\">Work</span>.", emotion: 'happy' },
-        { text: "You're at the home of Beben Design, a small studio that puts design logic before the first line of code. Websites, brands, UX research, product strategy. Want to <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('contact')\">start a conversation</span>?", emotion: 'happy' },
-      ],
-    },
-    services: {
-      patterns: [/\b(services?|what do you (do|offer)|capabilities|help with)\b/i],
-      responses: [
-        { text: "Five of them! Brand identity, UX research, UI design and component systems, digital strategy, and migration and rebuild for a site that has grown out of shape. Want me to take you to the <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('services')\">Services page</span>?", emotion: 'excited' },
-        { text: "Great question! Everything from brand identity to front-end builds, plus HMI work for hardware and AI integration where it earns its place. Full list at <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('services')\">Services</span>!", emotion: 'happy' },
-      ],
-    },
-    work: {
-      patterns: [/\b(work|portfolio|projects?|case stud|showcase|examples?)\b/i],
-      responses: [
-        { text: "'Thinking in pixels' is where the real stuff lives: Sprite (that's me), Beben Arcade, and Codex, each showing the decisions rather than the renders. Let me take you to <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('work')\">Work</span>!", emotion: 'pointing' },
-        { text: "Want to see some work? Every project shows its working, including what got rejected. Jump to <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('work')\">Thinking in pixels</span>!", emotion: 'happy' },
+        { text: 'You can reach a person on ' + WHATSAPP + ' or at ' + EMAIL + '. A short description of what you need is enough.', emotion: 'directions' },
       ],
     },
     contact: {
-      patterns: [/\b(contact|reach|email|talk|hire|get in touch|start|project)\b/i],
+      patterns: [/\b(contact|reach|hire|get in touch|enquir(y|e)|inquir(y|e)|quote|start( a)?( new)? project)\b/i],
+      weight: 1.2,
       responses: [
-        { text: "Love the enthusiasm! Head to <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('contact')\">Contact</span> or just email hello.beben.design@gmail.com. Just a real conversation about the problem.", emotion: 'pointing' },
-        { text: "Ready to chat? There's a project form on the <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('contact')\">Contact page</span>. It goes straight to the person who builds the thing!", emotion: 'directions' },
+        { text: 'Tell us about it on the ' + go('contact', 'Contact page') + ', or write to ' + EMAIL + '. A short description is enough to start.', emotion: 'pointing' },
+      ],
+    },
+    studio: {
+      patterns: [/\b(beben|this (site|studio|company|place)|the studio|what is this|about (the studio|beben))\b/i],
+      responses: [
+        { text: 'Beben Design is an independent creative and technology studio in Westlands, Nairobi. It helps businesses with branding, websites, photography and practical digital tools. There is more on ' + go('about', 'About') + '.', emotion: 'presenting', chips: ['Services', 'Show me work'] },
+      ],
+    },
+    founder: {
+      patterns: [/\b(who (runs|owns|founded|started|is behind|makes)|founder|owner|luis|your team|the team)\b/i],
+      responses: [
+        { text: 'Luis Howin Maina founded the studio and leads the work, bringing in specialists when a project needs them. ' + go('about', 'About') + ' has the story.', emotion: 'presenting' },
+      ],
+    },
+    services: {
+      patterns: [/\b(services?|what do you (do|offer)|offer|capabilities|help with)\b/i],
+      responses: [
+        { text: 'Branding, websites, photography, digital setup and business systems. ' + go('services', 'Services') + ' explains each one.', emotion: 'presenting', chips: ['Pricing', "What's the process?", 'Show me work'] },
+      ],
+    },
+    websites: {
+      patterns: [/\b(web ?sites?|web ?pages?|landing page|online shop|catalogue|domain|hosting|seo|google)\b/i],
+      responses: [
+        { text: 'Every website package includes a Setup Pack: help with your domain and email, search basics and your Google Business Profile, where they apply. Compare them under ' + go('pricing', 'website packages') + '.', emotion: 'presenting', chips: ['Pricing', "What's the process?"] },
+      ],
+    },
+    branding: {
+      patterns: [/\b(brand(s|ing)?|logos?|identity|packaging|signage|stationery)\b/i],
+      responses: [
+        { text: 'Branding covers logos, colour, type and guidelines, plus things like packaging and signage concepts. See ' + go('services', 'Services') + '.', emotion: 'presenting', chips: ['Pricing', 'Show me work'] },
+      ],
+    },
+    photography: {
+      patterns: [/\b(photo(s|graphy|graphs?|grapher)?|shoots?|pictures?|images?)\b/i],
+      responses: [
+        { text: 'Yes: hospitality and property, interiors, products, portraits, workplaces and cars. See ' + go('services', 'Services') + ' for how it fits with a website.', emotion: 'presenting', chips: ['Pricing', 'Show me work'] },
+      ],
+    },
+    systems: {
+      patterns: [/\b(systems?|inventory|stock|bookings?|reservations?|crm|customer records?|dashboards?|automat(e|ion)|spreadsheets?|custom (tool|software)s?)\b/i],
+      weight: 1.2,
+      responses: [
+        { text: 'The studio builds tools for bookings, stock, customer records, dashboards and repeat admin. Each one is quoted individually. Start with ' + go('systems', 'Business systems') + '.', emotion: 'presenting', chips: ['Start a project'] },
+      ],
+    },
+    developers: {
+      patterns: [/\b(developers?|software teams?|ux|ui|product design|interface|user research)\b/i],
+      responses: [
+        { text: 'For software teams there is UX research, product design and interface design. ' + go('developers', 'For developers') + ' has the details.', emotion: 'presenting' },
       ],
     },
     pricing: {
-      patterns: [/\b(price|pricing|cost|how much|budget|afford|expensive|cheap|rate)\b/i],
+      patterns: [/\b(prices?|pricing|costs?|how much|budgets?|afford|expensive|cheap|rates?|packages?|fees?)\b/i],
+      weight: 1.3,
       responses: [
-        { text: "Websites start at $250 USD, brand identity starts at $250, and product and UX design is quoted after a discovery call. Fixed prices, no hourly billing. Want to <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('contact')\">talk it through</span>?", emotion: 'presenting' },
-        { text: "Prices are in USD and fixed. A standard project is 20 business days; a 10-business-day sprint is +$100. Larger scopes get a line-item quote. Best to <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('contact')\">get in touch</span> for a real number!", emotion: 'presenting' },
-      ],
-    },
-    about: {
-      patterns: [/\b(who are you|what are you|about you|your name|sprite|tell me about)\b/i],
-      responses: [
-        { text: "I'm Sprite! The first friendly face you meet on bebendesign.com. I answer questions, explain how things work and point you to the right page. And when something needs a real person, I'll show you how to reach one.", emotion: 'presenting' },
-        { text: "I'm Sprite, this site's guide. Ask me something, even roughly, and I'll find the answer or the page that has it. My colour changes with my mood, in case you were wondering.", emotion: 'welcoming' },
+        { text: 'The current packages and starting prices are under ' + go('pricing', 'Services & pricing') + '. Your written proposal sets the final price and the hour limit.', emotion: 'presenting', chips: ["What's the process?", 'Start a project'] },
       ],
     },
     process: {
-      patterns: [/\b(process|how (do you|does it) work|workflow|methodology|steps)\b/i],
+      patterns: [/\b(process|how (do you|does it|does this) work|workflow|steps|how long|timeline|deadline|turnaround)\b/i],
+      weight: 1.2,
       responses: [
-        { text: "Four stages, one person: Research, Structure, Visual, then Build. Standard delivery is 20 business days, or a 10-business-day sprint for +$100. Want to see it? <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('process')\">Jump to Process</span>!", emotion: 'presenting' },
+        { text: 'It starts with a conversation, then a written proposal, production, review and handover. The proposal sets the schedule. See the ' + go('process', 'project process') + '.', emotion: 'presenting', chips: ['Pricing', 'Start a project'] },
+      ],
+    },
+    support: {
+      patterns: [/\b(support|maintenance|maintain|warranty|after launch|aftercare|contract)\b/i],
+      weight: 1.2,
+      responses: [
+        { text: 'Website packages come with a 90-day warranty for defects in the agreed work. Ongoing support is separate, with no compulsory contract. See ' + go('support', 'Support') + '.', emotion: 'presenting' },
+      ],
+    },
+    redesign: {
+      patterns: [/\b(redesign|rebuild|revamp|refresh|redo|improve|outdated|old (site|website))\b/i],
+      weight: 1.4,
+      responses: [
+        { text: 'Yes, redesigns are part of the website work. Send the address of your current site and what is not working through ' + go('contact', 'Contact') + '.', emotion: 'pointing', chips: ['Pricing', "What's the process?"] },
+      ],
+    },
+    work: {
+      patterns: [/\b(work|portfolio|projects?|case stud(y|ies)|showcase|examples?|clients?)\b/i],
+      responses: [
+        { text: 'Client projects such as Nanyuki Country Home and Frontier Moto are under ' + go('work', 'Work') + '. The independent projects are in ' + go('labs', 'Labs') + '.', emotion: 'pointing', chips: ['Services', 'Start a project'] },
       ],
     },
     tools: {
-      patterns: [/\b(tools?|framework|tech|stack|react|html|css|framer|wordpress)\b/i],
+      patterns: [/\b(tools?|labs?|qr( codes?)?|exif|checksums?|text diff|contrast|dither(ing)?|character counter|games?|arcade)\b/i],
       responses: [
-        { text: "Two answers! I build with HTML/CSS, React, Python and a little Rust, and I work in WordPress or Framer when a project needs it. And there are seven free browser <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('labs')\">tools in Labs</span>: QR codes, EXIF cleaning, checksums, text diff, contrast, dithering and Does It Fit?. Each free tool downloads as a single file that works offline forever.", emotion: 'happy' },
+        { text: 'Labs has seven free tools that run in your browser: QR codes, EXIF, checksums, text diff, contrast, dithering and character limits. Nothing is uploaded, and there are small games too. Open ' + go('labs', 'Labs') + '.', emotion: 'tools' },
+      ],
+    },
+    journal: {
+      patterns: [/\b(journal|blog|articles?|advice|read)\b/i],
+      responses: [
+        { text: 'The ' + go('journal', 'Journal') + ' has advice for business owners and engineering notes from Labs.', emotion: 'reading' },
       ],
     },
     shop: {
-      patterns: [/\b(shop|store|buy|products?|templates?|ui kits?)\b/i],
+      patterns: [/\b(shop|store|waitlist|templates?|ui kits?)\b/i],
       responses: [
-        { text: "The <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('shop')\">Shop</span> is coming soon: digital design assets first, then a small physical range. Join the waitlist and you get access 48 hours before everyone else.", emotion: 'excited' },
+        { text: 'The studio shop has closed. If you want something made for you, ' + go('services', 'Services') + ' is the place to look.', emotion: 'understanding', chips: ['Services', 'Start a project'] },
       ],
     },
     faq: {
-      patterns: [/\b(faq|frequently asked|questions?|common)\b/i],
+      patterns: [/\b(faqs?|frequently asked|common questions?)\b/i],
       responses: [
-        { text: "There's a whole FAQ section with answers on pricing, startups, redesigns, and AI usage. <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('faq')\">Jump to FAQ</span>!", emotion: 'happy' },
+        { text: 'The ' + go('faq', 'FAQ') + ' on the Services page answers the usual questions about websites, costs and how the work happens.', emotion: 'pointing' },
       ],
     },
-    badJoke: {
-      patterns: [/\b(why did the (chicken|developer|designer|man|woman)|knock knock|what do you call (a|an)|a (man|woman|developer|designer|front-end dev) walks into|dad joke)\b/i],
+    location: {
+      patterns: [/\b(nairobi|kenya|location|address|where are you|based|africa|remote(ly)?)\b/i],
       responses: [
-        { text: 'That was a crime against comedy. I respect the commitment.', emotion: 'unimpressed' },
-        { text: 'I have seen better jokes in a 404 page.', emotion: 'unimpressed' },
-        { text: "I'm not angry. I'm just disappointed.", emotion: 'unimpressed' },
+        { text: 'The studio is based in Westlands, Nairobi, and works with businesses across Kenya and remotely.', emotion: 'location', chips: ['Start a project'] },
       ],
     },
-    cheeky: {
-      patterns: [/\b(you('| a)?re (just|only) (a|an)|do you even|bet you|you('| a)?re hiding|are you lying|sus\b|suspicious)\b/i],
+    privacy: {
+      patterns: [/\b(privacy|private|track(ing)?|cookies?|analytics|my data|terms)\b/i],
       responses: [
-        { text: "Cheeky. I'm watching you.", emotion: 'suspicious' },
-        { text: 'I have my eye on you. Both of them, actually.', emotion: 'suspicious' },
-        { text: 'Bold accusation from someone who still needs directions.', emotion: 'suspicious' },
+        { text: 'Google Analytics stays off until you accept it. ' + go('privacy', 'Privacy') + ' explains forms, this chat and analytics.', emotion: 'content' },
+      ],
+    },
+    about: {
+      patterns: [/\b(who are you|what are you|about you|your name|sprite|are you (an? )?(ai|bot|robot|real|human))\b/i],
+      weight: 1.3,
+      responses: [
+        { text: "I'm Sprite, this site's guide. I answer questions, point you to the right page and show you how to reach a person.", emotion: 'presenting', chips: ['Services', 'Pricing', 'Talk to a person'] },
+      ],
+    },
+    lost: {
+      patterns: [/\b(frustrated|can'?t find|where is|where'?s|lost|confused|stuck|help me|not sure|idk|dunno|bored)\b/i],
+      weight: 0.6,
+      responses: [
+        { text: "No worries. Tell me what you're looking for, even roughly, or pick one of these.", emotion: 'directions', chips: ['Services', 'Pricing', 'Show me work', 'Talk to a person'] },
       ],
     },
     hostile: {
       patterns: [/\b(you('| a)?re (useless|stupid|the worst)|i hate you|shut up|stupid (bot|sprite)|you suck)\b/i],
+      weight: 2,
       responses: [
-        { text: "That one landed a bit sharp. I'm still here if you need a hand.", emotion: 'sad' },
-        { text: 'Ouch. Triangles have feelings too.', emotion: 'sad' },
+        { text: "I'm sorry I haven't been more help. A person can take it from here, on " + WHATSAPP + ' or at ' + EMAIL + '.', emotion: 'sad' },
+      ],
+    },
+    compliment: {
+      patterns: [/\b(cute|adorable|cool|awesome|great site|love (this|it)|beautiful|nice design)\b/i],
+      weight: 0.7,
+      responses: [
+        { text: 'Thank you! A lot of care goes into the details here.', emotion: 'love-like' },
       ],
     },
     thanks: {
       patterns: [/\b(thanks?|thank you|thx|cheers|appreciate|helpful)\b/i],
+      weight: 0.8,
       responses: [
-        { text: 'You are welcome! That made my day.', emotion: 'happy' },
-        { text: "Happy to help! I'll be right here if you need me. Just click the pill!", emotion: 'success' },
+        { text: "You're welcome. Anything else I can point you to?", emotion: 'happy-closed' },
       ],
     },
     goodbye: {
-      patterns: [/\b(bye|goodbye|see ya|later|cya|gotta go|peace)\b/i],
+      patterns: [/^(bye|goodbye|see (ya|you)|later|cya|gotta go|good night)\b/i],
       responses: [
         { text: "See you around! I'll be standing right down here if you need me.", emotion: 'waving' },
-        { text: "Later! Come back anytime. I'll keep the lights on.", emotion: 'waving' },
-      ],
-    },
-    startup: {
-      patterns: [/\b(startup|early.?stage|mvp|launch|new company|founder)\b/i],
-      responses: [
-        { text: 'Startups are a sweet spot here! I help scope the smallest version that still looks and works like a serious product. Want to <span class="nav-link-inline" onclick="SpriteChat.navigateTo(\'contact\')">start a conversation</span>?', emotion: 'excited' },
-      ],
-    },
-    redesign: {
-      patterns: [/\b(redesign|rebuild|revamp|update|refresh|redo|improve)\b/i],
-      responses: [
-        { text: "Absolutely! I start with a UX audit to find what's actually broken, then scope the redesign from the findings. Want to <span class='nav-link-inline' onclick=\"SpriteChat.navigateTo('contact')\">discuss your project</span>?", emotion: 'happy' },
-      ],
-    },
-    nairobi: {
-      patterns: [/\b(nairobi|kenya|location|where|based|africa)\b/i],
-      responses: [
-        { text: "I'm based in Westlands, Nairobi -- coordinates 1 deg 16'S 36 deg 48'E to be exact! I work with teams globally.", emotion: 'location' },
-      ],
-    },
-    bored: {
-      patterns: [/\b(bored|boring|meh|whatever|nothing|idk|dunno)\b/i],
-      responses: [
-        { text: 'Not sure where to start? Tell me what you need, even roughly, or pick one of these.', emotion: 'directions', chips: ['Services', 'Show me work', 'Pricing'] },
-      ],
-    },
-    frustration: {
-      patterns: [/\b(frustrated|can't find|where is|lost|confused|stuck|help me)\b/i],
-      responses: [
-        { text: "No worries, I've got you. Tell me what you're looking for and I'll point you right to it.", emotion: 'directions', chips: ['Services', 'Work', 'Contact', 'Pricing'] },
-        { text: "I can see you're trying to find something. Here are the main sections. Which one?", emotion: 'directions', chips: ['Services', 'Portfolio', 'Get in touch'] },
-      ],
-    },
-    compliment: {
-      patterns: [/\b(cute|adorable|cool|awesome|great site|love this|beautiful|nice design)\b/i],
-      responses: [
-        { text: "Aw, thank you! I'll take that. There's a lot of heart in this one.", emotion: 'happy' },
-        { text: 'You just made my day! There is a lot of care in the details here.', emotion: 'happy' },
-      ],
-    },
-    demo: {
-      patterns: [/\b(demo|live|preview|engagement|running)\b/i],
-      responses: [
-        { text: 'There is a live-style preview of how a project moves through research, iteration, and build. <span class="nav-link-inline" onclick="SpriteChat.navigateTo(\'demo\')">Check it out</span>!', emotion: 'excited' },
-      ],
-    },
-    industries: {
-      patterns: [/\b(industr|ecommerce|automotive|healthcare|real estate|retail|agriculture)\b/i],
-      responses: [
-        { text: 'I work with businesses across sectors, from retail and hospitality to agriculture and software. The best place to start is <span class="nav-link-inline" onclick="SpriteChat.navigateTo(\'services\')">Services</span>.', emotion: 'happy' },
       ],
     },
   };
 
   const fallbacks = [
-    { text: "Hmm, I'm not sure about that one! But I can help you find Services, Work, Contact info, or Pricing. What sounds good?", emotion: 'confused', chips: ['Services', 'Work', 'Contact', 'Pricing'] },
-    { text: "That's a great question, but it's a bit outside my training data! Try asking about my services, work, or how to get in touch.", emotion: 'curious', chips: ['What do you offer?', 'Show me work', 'Get in touch'] },
-    { text: "I wish I knew! I'm best at navigating this site and answering questions about the work. Want to try one of these?", emotion: 'curious', chips: ['Services', 'Portfolio', 'Pricing', 'Contact'] },
+    { text: "I'm not sure about that one, and I'd rather not guess. These I can answer:", emotion: 'unsure', chips: ['Services', 'Pricing', 'Show me work', 'Talk to a person'] },
+    { text: "That's outside what I know. A person can answer it on " + WHATSAPP + ' or at ' + EMAIL + '.', emotion: 'directions', chips: ['Services', 'Pricing'] },
   ];
 
   /* ── Init ── */
@@ -1370,6 +1400,7 @@ const SpriteChat = (() => {
       if (mic) mic.style.display = 'none';
     }
 
+    if (SPRITE_CONFIG.apiUrl && isLimited()) setStatus('limited');
     rotatePillText();
     initPillHover();
     initPillMeasure();
@@ -1723,7 +1754,7 @@ const SpriteChat = (() => {
         (external ? ' target="_blank" rel="noopener"' : '') + '>' + label + '</a>';
     });
 
-    text = text.replace(/(^|\s)(\/(?:services(?:\/[a-z-]+)?|blog(?:\/[a-z0-9-]+)?|tools|shop|work|contact|sprite|codex|beben-arcade|games|kilimo-pal|essential-watch|rev-log|qr-code-generator|contrast-grid|dither-machine|character-counter|legal|privacy|credits)\/)(?=[\s.,!?)]|$)/g,
+    text = text.replace(/(^|\s)(\/(?:services|systems|developers|about|contact|labs|terms|privacy|credits|sprite|codex|games|essential-watch|rev-log|qr-code-generator|exif-stripper|checksum-verifier|text-diff|contrast-grid|dither-machine|character-counter|(?:work|journal)(?:\/[a-z0-9-]+)?)\/)(?=[\s.,!?)]|$)/g,
       '$1<a class="nav-link-inline" href="$2">$2</a>');
 
     text = text.replace(/(^|\s)(https:\/\/wa\.me\/\d+)(?=[\s.,!?)]|$)/g,
@@ -1802,7 +1833,7 @@ const SpriteChat = (() => {
       parkGuide();
       el.remove();
     }
-    setStatus('online');
+    setStatus(SPRITE_CONFIG.apiUrl && isLimited() ? 'limited' : 'online');
     SpriteEmotion.release('busy');
     requestAnimationFrame(updateChatFade);
   }
@@ -1882,7 +1913,7 @@ const SpriteChat = (() => {
     return nextOf('fallback', set.fallbacks);
   }
 
-  function respondLocally(text) {
+  function respondLocally(text, notice) {
     var delay = 800 + Math.random() * 700;
     setTimeout(function () {
       hideTyping();
@@ -1904,6 +1935,7 @@ const SpriteChat = (() => {
         }
         return;
       }
+      if (notice) addMessage(notice, 'sprite');
       var response = getResponse(text, set);
       var emotion = SpriteEmotion.isEmotion(response.emotion) ? SpriteEmotion.normalize(response.emotion) : 'smiling';
       var duration = emotion === 'excited' ? SPRITE_CONFIG.ui.excited : emotion === 'sad' ? SPRITE_CONFIG.ui.sad : SPRITE_CONFIG.ui.default;
@@ -1921,13 +1953,31 @@ const SpriteChat = (() => {
 
   /* ── Response Engine (live LLM via proxy) ── */
 
+  /* Whether the live brain was out at the last try. Kept for the tab, so
+     Sprite does not repeat himself on every page. */
+  function isLimited() {
+    try { return sessionStorage.getItem(LIMITED_KEY) === '1'; } catch (e) { return apiWarned; }
+  }
+
+  function setLimited(on) {
+    try {
+      if (on) sessionStorage.setItem(LIMITED_KEY, '1');
+      else sessionStorage.removeItem(LIMITED_KEY);
+    } catch (e) { /* storage unavailable: apiWarned covers this page */ }
+    apiWarned = on;
+    setStatus(on ? 'limited' : 'online');
+  }
+
   function respondViaApi(text) {
     var payload = {
       messages: loadHistory(),
       page: currentPage(),
     };
+    var abort = window.AbortController ? new AbortController() : null;
+    var timer = abort && setTimeout(function () { abort.abort(); }, SPRITE_CONFIG.apiTimeout);
     fetch(SPRITE_CONFIG.apiUrl, {
       method: 'POST',
+      signal: abort ? abort.signal : undefined,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     })
@@ -1938,8 +1988,9 @@ const SpriteChat = (() => {
       .then(function (data) {
         var reply = (data && data.reply) ? String(data.reply).trim() : '';
         if (!reply) throw new Error('empty reply');
+        clearTimeout(timer);
         hideTyping();
-        setStatus('online');
+        setLimited(false);
         var emotion = SpriteEmotion.isEmotion(data.emotion) ? SpriteEmotion.normalize(data.emotion) : 'smiling';
         SpriteChat.setEmotion(emotion, { duration: SPRITE_CONFIG.ui.reply, force: true });
         addMessage(renderSpriteText(reply), 'sprite', true);
@@ -1949,11 +2000,11 @@ const SpriteChat = (() => {
         if (ttsEnabled) speak(reply);
       })
       .catch(function (err) {
-        if (!apiWarned) {
-          apiWarned = true;
-          console.warn('[Sprite] Live brain unreachable, using built-in answers:', err.message);
-        }
-        respondLocally(text);
+        clearTimeout(timer);
+        var known = isLimited();
+        if (!known) console.warn('[Sprite] Live AI unreachable, answering from the script:', err.message);
+        setLimited(true);
+        respondLocally(text, known ? '' : SPRITE_CONFIG.limitedText);
       });
   }
 

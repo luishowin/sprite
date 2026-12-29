@@ -118,6 +118,8 @@ bebendesign.com. A different site should replace them rather than inherit them:
 | `apiUrl` | Beben proxy | Worker endpoint. Empty means offline. |
 | `offline` | `true` | `false` disables Beben's offline dialogue set and replies with `offlineText` when the brain is unreachable. |
 | `offlineText` | generic sentence | Plain reply (limited inline HTML) used when `offline` is `false`. |
+| `limitedText` | one sentence | Said once, before a scripted answer, when `apiUrl` is set but the live AI cannot be reached. An empty string turns it off. |
+| `apiTimeout` | `20000` | Milliseconds to wait for the live AI before answering from the script. |
 | `greeting` | generic greeting | First message in an empty conversation once the introduction has been seen. |
 | `intro` | built-in script | Array of `{ text, emotion }` beats played the first time a visitor opens the chat. `false` disables it. |
 | `palette` | reference colours | Override any mood colour: `{ green, blue, coral, yellow, pink }`. |

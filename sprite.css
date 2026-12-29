@@ -696,7 +696,8 @@
   border: 0;
 }
 
-#sprite-widget .sprite-status[data-status="waiting"] { color: var(--sw-waiting); }
+#sprite-widget .sprite-status[data-status="waiting"],
+#sprite-widget .sprite-status[data-status="limited"] { color: var(--sw-waiting); }
 #sprite-widget .sprite-status[data-status="offline"] { color: var(--sw-offline); }
 
 #sprite-widget .panel-actions {

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- When the live AI cannot be reached, for example when its credits run out,
+  Sprite says once that his reasoning is limited, turns his status dot amber
+  and answers from the script. He returns to the AI by himself when it answers
+  again. Added `limitedText` and `apiTimeout`.
+- Rewrote the built-in Beben Design script from the current site.
 - Beben Design moved to bebendesign.com. The Worker and the chat's link
   allowlist now trust only the new domain; the old one has expired.
 - Wrote down the rule for using Sprite: only to help and guide people, from a
