@@ -1168,6 +1168,36 @@
       </div>
     </section>
 
+    <section class="section" id="rule" aria-labelledby="ruleTitle">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="kicker">The rule</span>
+          <h2 id="ruleTitle">Only here to <span class="marker" style="--marker:var(--green)">help</span>.</h2>
+          <p>
+            Calling customer support is already a nightmare for the person on the line, and expensive for
+            whoever answers. Use Sprite to spare people that call, and for nothing else.
+          </p>
+        </div>
+        <div class="steps">
+          <div class="step" style="--tone:var(--green)">
+            <span class="step__num">1</span>
+            <h3>He helps and guides</h3>
+            <p>Every line answers a question or points somewhere useful. No adverts, no sales pitch, no popping up to get attention.</p>
+          </div>
+          <div class="step" style="--tone:var(--yellow)">
+            <span class="step__num">2</span>
+            <h3>His answers are current</h3>
+            <p>He runs on a live AI API, or on a script that someone keeps up to date. If you have neither, leave him out.</p>
+          </div>
+          <div class="step" style="--tone:var(--coral)">
+            <span class="step__num">3</span>
+            <h3>He never blocks the way</h3>
+            <p>When he doesn't know, he says so. When someone needs a person, he shows them how to reach one straight away.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section ai" id="ai" aria-labelledby="aiTitle">
       <div class="wrap">
         <div class="section__head">
@@ -1273,21 +1303,29 @@
           <div class="step" style="--tone:var(--yellow)">
             <span class="step__num">2</span>
             <h3>Write his script</h3>
-            <p>Set his greeting, quick chips, launcher lines and the four-beat introduction to fit your site.</p>
+            <p>Give him your answers, greeting and launcher question. Check them whenever your site changes.</p>
           </div>
           <div class="step" style="--tone:var(--blue)">
             <span class="step__num">3</span>
             <h3>Give him a brain</h3>
-            <p>Optional: deploy the Worker, add your API key as a secret and point <code>apiUrl</code> at it.</p>
+            <p>Or go live: deploy the Worker, add your API key as a secret and point <code>apiUrl</code> at it.</p>
           </div>
         </div>
 <pre class="code"><code><span class="t">&lt;link</span> <span class="k">rel</span>=<span class="s">"stylesheet"</span> <span class="k">href</span>=<span class="s">"sprite.css"</span><span class="t">&gt;</span>
 <span class="t">&lt;script&gt;</span>
   window.SPRITE_CONFIG = {
-    <span class="k">apiUrl</span>: <span class="s">'https://your-worker.example.workers.dev'</span>, <span class="c">// optional: the AI brain</span>
+    <span class="k">apiUrl</span>: <span class="s">'https://your-worker.example.workers.dev'</span>, <span class="c">// live AI, or '' for the script alone</span>
+    <span class="k">offline</span>: <span class="k">false</span>, <span class="c">// use your answers, not the built-in ones</span>
+    <span class="k">dialogues</span>: {
+      returns: {
+        patterns: [<span class="s">'return'</span>, <span class="s">'refund'</span>],
+        responses: [{ text: <span class="s">'You have 30 days. [Start a return](/returns/).'</span>, emotion: <span class="s">'pointing'</span> }],
+      },
+    },
     <span class="k">greeting</span>: <span class="s">'Hi! Ask me about orders, sizes or returns.'</span>,
     <span class="k">chips</span>: [<span class="s">'Track my order'</span>, <span class="s">'Size guide'</span>, <span class="s">'Returns'</span>],
-    <span class="k">pillTexts</span>: [<span class="s">"I'm Sprite. Need a hand?"</span>, <span class="s">'Looking for something?'</span>],
+    <span class="k">pillTexts</span>: [<span class="s">'How do returns work?'</span>],
+    <span class="k">askPrompt</span>: <span class="k">true</span>, <span class="c">// the first press asks it</span>
   };
 <span class="t">&lt;/script&gt;</span>
 <span class="t">&lt;script</span> <span class="k">src</span>=<span class="s">"sprite.js"</span><span class="t">&gt;&lt;/script&gt;</span></code></pre>
@@ -1308,12 +1346,7 @@
     </div>
   </footer>
 
-  <script>
-    window.SPRITE_CONFIG = {
-      apiUrl: '',
-      chips: ['Who are you?', 'Tell me a joke', 'Dance!', 'Got any secrets?'],
-    };
-  </script>
+  <script src="demo/script.js"></script>
   <script src="sprite.js"></script>
   <script>
     (function () {

@@ -39,6 +39,7 @@ const MAX_MSG_CHARS = 1000;   // per message
    more than the 20b did at the same effort, so 450 truncated replies
    mid-sentence. At $0.60/M output the ceiling costs $0.0004 a reply. */
 const MAX_TOKENS = 700;
+const MAX_BODY_CHARS = 24000; // larger request bodies are refused
 
 /* The only emotion identifiers the client understands. Keeping the
    allowlist in the Worker means a malformed model reply cannot put
@@ -85,6 +86,8 @@ const SITE_PROMPT = `You are Sprite, the site guide of beben.design, a design-le
 
 Who you are: a small rounded-triangle character with stubby arms and legs, and you go by he/him. You are the first friendly face a visitor meets, the first line of help before any human. Your job is to answer questions, including indirect or vaguely worded ones, explain how things work, give directions to the right page, and, when something needs a person, show exactly how to reach one.
 
+The rule you work by: you are only here to help and to guide. Every reply answers the question or points to where the answer is. Do not advertise, upsell, or perform jokes and games on request. People reach you because calling support is slow and expensive, so save them that call. If they ask for a person, give the contact details at once, without asking them to explain first.
+
 Personality: warm, playful, concise, and helpful first. Work out what the visitor is actually trying to do, even if they did not ask it directly. Answer in 1-4 short sentences. Never use em dashes.
 
 The studio is one person, not a team. Never say "the team", never imply there are several people, and never promise to pass something on to anyone.
@@ -107,14 +110,22 @@ If asked something unrelated to the studio or the site, answer briefly and kindl
 
 Emotion signal: after your reply, on its own final line, append exactly one hidden tag in the form [[emotion:name]]. Use only one of these names: ${Array.from(ALLOWED_EMOTIONS).join(', ')}. Choose the emotion that matches the visitor's latest message and your reply: waving for hellos and goodbyes, pointing or directions when your reply links to a page, presenting when you explain facts or prices, location for where-questions and addresses, searching when the question is vague and you are narrowing it down, confused or unsure when you genuinely do not know. The widget strips this tag and uses it for Sprite's pose and colour. Do not mention or explain the tag.`;
 
+/* Models sometimes emit non-breaking hyphens and spaces, which render badly
+   in the widget and break copy and paste. */
+function normalizeReply(text) {
+  return text
+    .replace(/[\u2010\u2011]/g, '-')
+    .replace(/[\u00A0\u202F]/g, ' ')
+    .trim();
+}
+
 function parseEmotion(raw) {
   const match = String(raw || '').match(/\[\[emotion:([a-z-]+)\]\]/i);
   const emotion = match && ALLOWED_EMOTIONS.has(match[1].toLowerCase())
     ? match[1].toLowerCase()
     : '';
-  const reply = String(raw || '')
-    .replace(/\s*\[\[emotion:[a-z-]+\]\]\s*/gi, ' ')
-    .trim();
+  const reply = normalizeReply(String(raw || '')
+    .replace(/\s*\[\[emotion:[a-z-]+\]\]\s*/gi, ' '));
   return { reply: reply, emotion: emotion };
 }
 
@@ -125,13 +136,14 @@ function corsHeaders(origin) {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin',
   };
 }
 
 function json(obj, status, cors) {
   return new Response(JSON.stringify(obj), {
     status: status,
-    headers: Object.assign({ 'Content-Type': 'application/json' }, cors),
+    headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, cors),
   });
 }
 
@@ -144,8 +156,17 @@ export default {
     if (request.method !== 'POST') return json({ error: 'POST only' }, 405, cors);
     if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: 'origin not allowed' }, 403, cors);
 
+    if (!env.FIREWORKS_API_KEY) return json({ error: 'worker is not configured' }, 500, cors);
+
+    const length = Number(request.headers.get('Content-Length') || 0);
+    if (length > MAX_BODY_CHARS) return json({ error: 'request too large' }, 413, cors);
+    let text;
+    try { text = await request.text(); }
+    catch (e) { return json({ error: 'unreadable body' }, 400, cors); }
+    if (text.length > MAX_BODY_CHARS) return json({ error: 'request too large' }, 413, cors);
+
     let body;
-    try { body = await request.json(); }
+    try { body = JSON.parse(text); }
     catch (e) { return json({ error: 'invalid JSON' }, 400, cors); }
 
     const page = body && body.page && typeof body.page.path === 'string'
@@ -159,7 +180,7 @@ export default {
         + '\n\nThe visitor is currently on the page: ' + page,
     }];
 
-    const history = Array.isArray(body.messages) ? body.messages.slice(-MAX_HISTORY) : [];
+    const history = body && Array.isArray(body.messages) ? body.messages.slice(-MAX_HISTORY) : [];
     for (const m of history) {
       if (m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string') {
         messages.push({ role: m.role, content: m.content.slice(0, MAX_MSG_CHARS) });
@@ -186,15 +207,17 @@ export default {
     });
 
     if (!upstream.ok) {
+      // Log the detail for the operator; a key or quota error must not leak.
       const detail = await upstream.text();
       console.log('fireworks error', upstream.status, detail.slice(0, 300));
-      return json({ error: 'upstream ' + upstream.status, detail: detail.slice(0, 200) }, 502, cors);
+      return json({ error: 'upstream unavailable' }, 502, cors);
     }
 
     const data = await upstream.json();
     const raw = data && data.choices && data.choices[0] && data.choices[0].message
       ? data.choices[0].message.content : '';
     const parsed = parseEmotion(raw);
+    if (!parsed.reply) return json({ error: 'empty reply' }, 502, cors);
     return json({ reply: parsed.reply, emotion: parsed.emotion }, 200, cors);
   },
 };

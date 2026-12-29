@@ -6,6 +6,10 @@
    first friendly face a visitor meets. He answers questions, explains,
    points the way and changes colour and pose with his mood.
 
+   The rule: he is only used to help and to guide, answering from a live
+   AI API or from a script that is kept up to date. See "The rule" in the
+   README before putting him on a page.
+
    Source of truth: github.com/luishowin/sprite
    Website copy:    docs/assets/JS/sprite.js
 
@@ -74,6 +78,11 @@ const SPRITE_CONFIG = Object.assign({
   /* Rotating launcher lines. Null keeps the built-in set; the first entry is
      also the initial label. */
   pillTexts: null,
+
+  /* Set to true when every launcher line is a question a visitor would ask,
+     such as "How far along is it?". The first press then asks it, so the
+     window opens on an answer instead of a greeting. */
+  askPrompt: false,
 
   /* Extra external origins the chat may link to, e.g.
      ['https://github.com/luishowin', 'https://luishowin.github.io'].
@@ -1122,14 +1131,14 @@ const SpriteChat = (() => {
     var p = window.location.pathname;
     if (p.indexOf('/services') === 0) return ["What's the process?", 'Pricing', 'Start a project'];
     if (p.indexOf('/shop') === 0) return ['When does the shop open?', "What's coming?", 'Services'];
-    if (p.indexOf('/labs') === 0) return ['What can the tools do?', 'Services', 'Tell me a joke'];
+    if (p.indexOf('/labs') === 0) return ['What can the tools do?', 'Services', 'Start a project'];
     if (p.indexOf('/about') === 0) return ['What do you do?', 'Show me work', 'Start a project'];
     if (p.indexOf('/contact') === 0) return ['Pricing', 'How long do projects take?', 'Show me work'];
     if (p.indexOf('/work') === 0 || p.indexOf('/sprite') === 0 || p.indexOf('/kilimo-pal') === 0 ||
         p.indexOf('/essential-watch') === 0 || p.indexOf('/rev-log') === 0)
       return ['Tell me about the projects', 'Services', 'Start a project'];
     if (p.indexOf('/blog') === 0) return ['What do you do?', 'Show me work', 'Start a project'];
-    return ['Services', 'Work', 'Pricing', 'Tell me a joke'];
+    return ['Services', 'Work', 'Pricing', 'Start a project'];
   }
 
   /* ── Dialogues (offline fallback engine) ── */
@@ -1226,22 +1235,6 @@ const SpriteChat = (() => {
         { text: "I'm not angry. I'm just disappointed.", emotion: 'unimpressed' },
       ],
     },
-    joke: {
-      patterns: [/\b(joke|funny|laugh|humor|make me laugh|tell me a)\b/i],
-      responses: [
-        { text: "Why do designers love dark mode? Because they've already been through enough light!", emotion: 'excited', chips: ['Tell another!', 'Back to business'] },
-        { text: 'How many designers does it take to change a lightbulb? Does it HAVE to be a lightbulb?', emotion: 'smiling', chips: ['One more!', 'Okay okay'] },
-        { text: 'A front-end dev walks into a bar, but the padding is off so they stand 40px to the left.', emotion: 'smiling', chips: ['Another!', "You're ridiculous"] },
-        { text: 'CSS is like dating. Nothing works until you use !important.', emotion: 'smiling' },
-      ],
-    },
-    dance: {
-      patterns: [/\b(dance|party|celebrate|move|groove|boogie)\b/i],
-      responses: [
-        { text: 'You asked for it!', emotion: 'excited' },
-        { text: 'DANCE BREAK!', emotion: 'excited' },
-      ],
-    },
     cheeky: {
       patterns: [/\b(you('| a)?re (just|only) (a|an)|do you even|bet you|you('| a)?re hiding|are you lying|sus\b|suspicious)\b/i],
       responses: [
@@ -1255,13 +1248,6 @@ const SpriteChat = (() => {
       responses: [
         { text: "That one landed a bit sharp. I'm still here if you need a hand.", emotion: 'sad' },
         { text: 'Ouch. Triangles have feelings too.', emotion: 'sad' },
-      ],
-    },
-    secret: {
-      patterns: [/\b(secret|easter egg|hidden|surprise|magic)\b/i],
-      responses: [
-        { text: "Ooh, you found me out! Here's a secret: try saying 'dance' and watch what happens...", emotion: 'curious' },
-        { text: "Psst... the best secret about this site? I put as much thought into things you'll never see as the things you will. Now THAT'S craft.", emotion: 'curious' },
       ],
     },
     thanks: {
@@ -1299,8 +1285,7 @@ const SpriteChat = (() => {
     bored: {
       patterns: [/\b(bored|boring|meh|whatever|nothing|idk|dunno)\b/i],
       responses: [
-        { text: 'Bored? Let me fix that. Ask me for a joke, a secret, or dare me to dance.', emotion: 'unimpressed', chips: ['Tell me a joke', 'Got any secrets?', 'Dance!'] },
-        { text: 'I feel that. How about I show you something cool? The case studies are pretty interesting.', emotion: 'unimpressed', chips: ['Show me work', 'Tell me a joke'] },
+        { text: 'Not sure where to start? Tell me what you need, even roughly, or pick one of these.', emotion: 'directions', chips: ['Services', 'Show me work', 'Pricing'] },
       ],
     },
     frustration: {
@@ -1387,6 +1372,8 @@ const SpriteChat = (() => {
 
     rotatePillText();
     initPillHover();
+    initPillMeasure();
+    initAskPrompt();
     initScrollTrigger();
     autoGrow();
     requestAnimationFrame(updateChatFade);
@@ -1463,40 +1450,43 @@ const SpriteChat = (() => {
 
   /* ── Panel ── */
 
-  var morphTimer = null;
+  var foldTimer = null;
 
-  /* Clip the closed panel to the pill's rectangle, measured now, so opening
-     grows out of the pill and closing shrinks back into it. */
-  function aimMorph(panel, launcher) {
-    if (!panel || !launcher) return;
-    var p = panel.getBoundingClientRect();
-    var l = launcher.getBoundingClientRect();
-    if (!l.width || !p.width) return;
-    var px = function (n) { return Math.round(n * 10) / 10 + 'px'; };
-    panel.style.setProperty('--sw-from', 'inset(' +
-      px(l.top - p.top) + ' ' + px(p.right - l.right) + ' ' +
-      px(p.bottom - l.bottom) + ' ' + px(l.left - p.left) +
-      ' round ' + px(l.height / 2) + ')');
+  /* The window unfolds from the launcher, so the styles need its real width.
+     offsetWidth ignores transforms, so a hover does not skew it. */
+  function measurePill() {
+    var root = document.getElementById('sprite-widget');
+    var pill = document.getElementById('spritePill');
+    if (root && pill && pill.offsetWidth) root.style.setProperty('--pill-w', pill.offsetWidth + 'px');
+  }
+
+  function initPillMeasure() {
+    measurePill();
+    window.addEventListener('resize', measurePill);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measurePill);
+  }
+
+  /* With askPrompt on, the launcher's line is a question and the first press
+     asks it. The button's own handler has already opened the window. */
+  function initAskPrompt() {
+    var pill = document.getElementById('spritePill');
+    if (!SPRITE_CONFIG.askPrompt || !pill) return;
+    pill.addEventListener('click', function () {
+      if (document.querySelector('#chatArea .chat-msg.user')) return;
+      var line = pill.querySelector('.pill-text__item.is-active');
+      if (line) ask(line.textContent);
+    });
   }
 
   function open() {
     isOpen = true;
     SpriteEmotion.hold('panel');
     SpriteEmotion.wake();
-    clearTimeout(morphTimer);
+    clearTimeout(foldTimer);
+    measurePill();
     var launcher = document.getElementById('spritePill');
     var panel = document.getElementById('spritePanel');
-    if (panel) {
-      // Re-aim without animating the closed panel, then grow.
-      panel.style.transition = 'none';
-      aimMorph(panel, launcher);
-      void panel.offsetWidth;
-      panel.style.transition = '';
-      panel.classList.add('open');
-      morphTimer = setTimeout(function () {
-        if (isOpen) panel.classList.add('is-settled');
-      }, 480);
-    }
+    if (panel) panel.classList.add('open');
     if (launcher) {
       launcher.setAttribute('aria-expanded', 'true');
       launcher.classList.add('is-behind');
@@ -1545,22 +1535,13 @@ const SpriteChat = (() => {
     var panel = document.getElementById('spritePanel');
     var restoreFocus = Boolean(panel && panel.contains(document.activeElement));
     var launcher = document.getElementById('spritePill');
-    clearTimeout(morphTimer);
-    if (panel) {
-      // Put the clip back on (from none it cannot animate), aim it at the
-      // pill, then shrink into it.
-      panel.style.transition = 'none';
-      panel.classList.remove('is-settled');
-      aimMorph(panel, launcher);
-      void panel.offsetWidth;
-      panel.style.transition = '';
-      panel.classList.remove('open');
-    }
+    clearTimeout(foldTimer);
+    if (panel) panel.classList.remove('open');
     if (launcher) launcher.setAttribute('aria-expanded', 'false');
     SpriteEmotion.touch();
     SpriteEmotion.release('panel');
-    // The pill fades back in as the panel lands on it.
-    morphTimer = setTimeout(function () {
+    // The pill fades back in as the window lands on it.
+    foldTimer = setTimeout(function () {
       if (!launcher || isOpen) return;
       launcher.classList.remove('is-behind');
       launcher.classList.add('visible');
@@ -1836,9 +1817,7 @@ const SpriteChat = (() => {
       btn.type = 'button';
       btn.textContent = label;
       btn.onclick = function () {
-        container.innerHTML = '';
-        addMessage(label, 'user');
-        processInput(label);
+        ask(label);
       };
       container.appendChild(btn);
     });
@@ -2006,6 +1985,10 @@ const SpriteChat = (() => {
     if (!text) return;
     input.value = '';
     autoGrow();
+    ask(text);
+  }
+
+  function ask(text) {
     var chips = document.getElementById('quickChips');
     if (chips) chips.innerHTML = '';
     addMessage(text, 'user');

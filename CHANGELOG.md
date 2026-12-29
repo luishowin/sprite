@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Wrote down the rule for using Sprite: only to help and guide people, from a
+  live AI API or a regularly updated script. It is in the README, on the home
+  page and in the Worker's prompt.
+- Removed the jokes, dancing and secrets from the built-in dialogue and chips.
+- The home page and workbench run on their own script, `demo/script.js`.
+- The launcher and window from the KN0001 site are now part of Sprite: a glass
+  pill, a window that unfolds from it around one shared centre while Sprite
+  rides the edge up to the header, and a round stand on small screens.
+  `--sprite-origin` places them.
+- Added `askPrompt`: the first press of the launcher asks the question it shows.
+- The Worker refuses oversized requests, reports a missing key, keeps upstream
+  error details in its log and tidies typographic hyphens and spaces.
 - A site can bring its own offline script with `dialogues` and `fallbacks`,
   so Sprite still answers without a Worker. Patterns are regular expressions
   or plain words; answers are written like the live brain's, with **bold**,
@@ -28,15 +40,11 @@
   workbench moved to `workbench.html`.
 - Added Open Graph and Twitter card tags with a link preview image
   (`demo/og-image.png`).
-- The chat panel grows out of the launcher pill and shrinks back into it.
-  The morph starts from the pill's measured position and shape, so it stays
-  anchored wherever the pill is.
 - The launcher pill keeps one width, that of its longest prompt, and the
   prompts crossfade in place instead of resizing it.
 - Hovering Sprite on the launcher pill, the panel header or beside the
   replies makes him hop and wave, or wakes him
-  if he is asleep, instead of lifting him 3px. The pill's label rests grey
-  and turns white when the pill is hovered.
+  if he is asleep, instead of lifting him 3px.
 - Added a choreographed self-introduction on first open, configurable with
   `intro`, and `SpriteChat.playIntro()` to replay it.
 - Added `palette` and `color` options and the `--sprite-line` custom property.

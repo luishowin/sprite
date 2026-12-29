@@ -16,6 +16,31 @@ system, chat widget and Cloudflare proxy. It is the source of truth; the copy at
 - A choreographed self-introduction on first open
 - Idle behaviour, blinking, sleeping and reduced-motion support
 
+## The rule
+
+**Sprite is only used to help and to guide people.** Calling customer support
+is already a nightmare for the person on the line, and expensive for whoever
+answers. He exists to spare people that call. Before you put him on a page,
+check all four:
+
+1. **He helps or he points.** Every line he says answers a question or leads
+   somewhere useful. No adverts, upselling, attention-seeking pop-ups or
+   entertainment. He is never only decoration.
+2. **His answers come from a live source.** Either a live AI API with the
+   site's own facts behind it, or a script that is regularly updated. If a site
+   has neither, it does not get a Sprite: a guide with old answers sends people
+   straight back to the phone.
+3. **A script has an owner and a date.** Someone checks it whenever the site
+   changes, and at least every three months, and writes the date at the top of
+   the file. If nobody will, take him down.
+4. **He never blocks the way to a person.** He says when he doesn't know instead
+   of guessing. When someone asks for a human, he shows how to reach one at
+   once, and never makes them get past him first.
+
+The home page and workbench here follow it too: their script is
+[`demo/script.js`](demo/script.js), and this project's own pages are the only
+place where Sprite himself is the subject.
+
 ## Demo
 
 Live: https://luishowin.github.io/sprite/
@@ -35,18 +60,21 @@ works and how to install him. The live widget runs on it.
 the live widget, animation playback (including the introduction), idle timing
 controls, reduced-motion emulation and the eye and arm sliders.
 
-The demo runs offline. It sets `apiUrl` to an empty string before loading the
-widget. The real site points the same file at its Worker.
+The demo runs offline, on the script in `demo/script.js`. The real site points
+the same widget at its Worker.
 
 ## Quick start
 
 ```html
 <link rel="stylesheet" href="sprite.css">
+<script src="your-sprite-script.js"></script>
 <script src="sprite.js"></script>
 ```
 
-That is enough. The widget injects its own DOM and starts in its neutral state.
-Do not add markup to the host page.
+`your-sprite-script.js` sets `window.SPRITE_CONFIG` with your site's answers;
+copy `demo/script.js` as a starting point. Without it Sprite answers as
+beben.design, which is wrong anywhere else. The widget injects its own DOM and
+starts in its neutral state. Do not add markup to the host page.
 
 To use the live brain, define the configuration before the script:
 
@@ -76,7 +104,8 @@ beben.design. A different site should replace them rather than inherit them:
     offlineText: 'My brain is unreachable right now. The site still works.',
     greeting: 'Hi. I can explain this project, the prototypes and how to help.',
     chips: ['What is this?', 'Show me the prototypes', 'How can I help?'],
-    pillTexts: ['Ask about the project', 'Need a pointer?'],
+    pillTexts: ['How far along is it?'],
+    askPrompt: true,                // the first press asks that question
     sections: { support: '#011-support' },
     linkHosts: ['https://github.com/luishowin', 'https://luishowin.github.io'],
   };
@@ -95,6 +124,7 @@ beben.design. A different site should replace them rather than inherit them:
 | `color` | none | Lock Sprite to one body colour for every mood. |
 | `chips` | page-aware Beben set | Array of quick chips used on every page. |
 | `pillTexts` | five Beben lines | Rotating launcher labels; the first is shown initially. |
+| `askPrompt` | `false` | `true` makes the first press of the launcher ask the line it shows, so the window opens on an answer. Only for `pillTexts` that are questions. |
 | `sections` | Beben paths | Named paths for the offline engine and `navigateTo()`. |
 | `linkHosts` | none | Extra external origins the chat may link to, matched by prefix. |
 | `dialogues` | none | The site's own offline script: `{ topic: { patterns, responses, weight } }`. Replaces the Beben set, even when `offline` is `false`. |
@@ -147,11 +177,12 @@ The visual language comes from the Figma exports in `design/figma/`:
 | Border | `#2A2A2A` |
 | Online | `#27C45E` |
 | Type | IBM Plex Mono |
-| Panel | 457 × 664, 33px radius |
-| Pill | 57px high, 999px radius |
+| Panel | 457 × 664, 37.5px radius, 8px around the bars |
+| Pill | 57px high, 999px radius, dark glass; a 50px round stand up to 768px wide, 46px up to 480px |
+| Pill label | Inter or the system sans, 16px |
 | Launcher figure | 54 × 65px, standing on the pill |
 | Guide beside replies | 44 × 53px |
-| Header avatar | 58×70 standing figure, head above the bar |
+| Header avatar | 52 × 63px standing figure, head above the bar |
 
 Sprite is one rounded-triangle body (head and torso together) on two stubby
 legs. Each arm is a two-joint rig: the upper arm rotates by `--arm-l-a` /
@@ -163,6 +194,19 @@ upright. CSS custom properties also move and scale each eye independently.
 Marks drawn outside the body (the `?`, action lines, a signpost's pole) use
 `--sprite-line`. It is navy by default and light inside the dark widget; set it
 on `.sprite-character` when embedding Sprite on a dark page.
+
+### The launcher and the window
+
+The pill unfolds into the window and folds back into it. The window's corner,
+the header bar, the message box and the pill's round end all curve around one
+point, so the pill turns into the message box in place and Sprite rides the
+rising edge up to the header. Two registered custom properties drive it:
+`--fold-x` and `--fold-y`, from 1 (folded) to 0 (open). `sprite.js` measures the
+pill and sets `--pill-w`.
+
+`--sprite-origin` is the distance of that shared point from the corner of the
+viewport. Set it on `#sprite-widget`, in a stylesheet loaded after
+`sprite.css`, to line Sprite up with a rounded corner of your own page.
 
 ## Emotion API
 
@@ -349,6 +393,7 @@ sprite.js                 widget, controller, offline dialogue engine
 sprite.css                body rig, widget chrome, responsive and motion rules
 index.html                home page
 workbench.html            character workbench
+demo/script.js            Sprite's script for both pages
 demo/playground.js        workbench logic
 demo/fonts/               IBM Plex Mono for the demo
 design/figma/             source exports and token notes

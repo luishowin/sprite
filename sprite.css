@@ -282,7 +282,20 @@
 
 /* ─────────────────────────────────────────────
    Widget shell
+
+   One centre rules the launcher and the window. The window's corner, the
+   header bar and the message box all curve around the same point, which is
+   also the centre of the pill's round end, so the pill turns into the
+   message box in place. --sprite-origin is how far that point sits from the
+   corner of the viewport; a host page may set it to line Sprite up with a
+   rounded corner of its own.
    ───────────────────────────────────────────── */
+
+/* How folded the window is, 1 to 0, on each axis. The window's edges and
+   Sprite both read these two numbers, so he cannot slip off the edge he is
+   riding. */
+@property --fold-x { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --fold-y { syntax: "<number>"; inherits: true; initial-value: 1; }
 
 #sprite-widget {
   --sw-panel: #0C0C0C;
@@ -296,11 +309,35 @@
   --sw-waiting: #F5A623;
   --sw-offline: #EF4444;
   --sw-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sw-label: Inter, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --sw-glass: rgba(18, 20, 26, 0.62);  /* white text keeps 4.5:1 over a white page */
+  --sw-glass-hover: rgba(18, 20, 26, 0.76);
+  --sw-blur: blur(22px) saturate(1.5);
+  --sw-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --sprite-origin: 52.5px;
+  --pill: 57px;            /* launcher height */
+  --pill-w: 245px;         /* launcher width; sprite.js measures the real one */
+  --bar: 57px;             /* header bar and message box height */
+  --bar-gap: 8px;          /* between them and the window's edge */
+  --give: 1;               /* how much the window stretches as it lands */
+  --sprite-x: 5.9px;       /* lines Sprite up with himself on the pill */
+  --sprite-y: -1px;
+  --panel-r: calc(var(--bar) / 2 + var(--bar-gap) + 1px);
+  --over: calc(var(--panel-r) - var(--pill) / 2);  /* how far the window reaches past the pill */
 
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  right: calc(var(--sprite-origin) - var(--pill) / 2);
+  bottom: calc(var(--sprite-origin) - var(--pill) / 2);
   z-index: 9999;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #sprite-widget { --sw-glass: #1B1B1D; --sw-glass-hover: #1B1B1D; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  #sprite-widget { --sw-glass: #1B1B1D; --sw-glass-hover: #1B1B1D; --sw-blur: none; }
 }
 
 #sprite-widget .sprite-character {
@@ -316,11 +353,18 @@
 #sprite-widget *::after { box-sizing: border-box; }
 
 @media (max-width: 768px) {
-  #sprite-widget { right: 16px; bottom: 16px; }
+  #sprite-widget {
+    --sprite-origin: 48px;
+    --pill: 50px;
+    --bar: 50px;
+    --sprite-x: -4.5px;
+    --sprite-y: -5px;
+  }
 }
 
+/* Little room above the window here, so it stretches less. */
 @media (max-width: 480px) {
-  #sprite-widget { right: 12px; bottom: 12px; }
+  #sprite-widget { --sprite-origin: 44px; --pill: 46px; --give: 0.4; }
 }
 
 /* ─────────────────────────────────────────────
@@ -335,46 +379,48 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  height: 57px;
+  height: var(--pill);
   padding: 10px 24px 10px 10px;
-  background: var(--sw-bar);
-  border: 1px solid var(--sw-border);
+  background: var(--sw-glass);
+  -webkit-backdrop-filter: var(--sw-blur);
+  backdrop-filter: var(--sw-blur);
+  border: 0;
   border-radius: 999px;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.34);
   cursor: pointer;
   user-select: none;
   opacity: 0;
   transform: translateY(26px) scale(0.86);
   pointer-events: none;
   transition:
-    opacity 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 320ms cubic-bezier(0.34, 1.36, 0.64, 1),
-    box-shadow 200ms ease;
+    opacity 150ms linear,
+    transform 460ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 200ms ease;
 }
 
 #sprite-widget .sprite-pill.visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: none;
   pointer-events: all;
-  animation: spriteFloat 5s cubic-bezier(0.37, 0, 0.63, 1) 0.8s infinite;
 }
 
-#sprite-widget .sprite-pill:hover {
-  transform: scale(1.025);
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.5);
+@media (hover: hover) and (pointer: fine) {
+  #sprite-widget .sprite-pill:hover {
+    background-color: var(--sw-glass-hover);
+    transform: scale(1.025);
+  }
 }
 
 #sprite-widget .sprite-pill.hidden { display: none; }
 
-/* While the panel is open the pill stays in place, invisible, so the panel
-   can shrink back into its exact shape. */
+/* While the window is open the pill waits behind it, a little small, then
+   springs back to size as the window folds into it. */
 #sprite-widget .sprite-pill.visible.is-behind {
   opacity: 0;
   visibility: hidden;
-  transform: none;
-  animation: none;
+  transform: scale(0.92);
   pointer-events: none;
-  transition: opacity 120ms linear, visibility 0s linear 120ms;
+  transition: opacity 90ms linear, visibility 0s 90ms, transform 0s 90ms;
 }
 
 /* Announce the pill's purpose without changing its visible rotating label.
@@ -401,10 +447,8 @@
    as the longest one and never changes length as they rotate. */
 #sprite-widget .sprite-pill .pill-text {
   display: grid;
-  font-family: var(--sw-mono);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.3;
+  font: 550 16px/1.3 var(--sw-label);
+  letter-spacing: -0.01em;
   color: var(--sw-ink);
   white-space: nowrap;
 }
@@ -434,17 +478,6 @@
   transform: translateY(-5px);
 }
 
-/* The label rests grey and turns white when the pill is hovered or
-   focused. */
-#sprite-widget .sprite-pill .pill-text { transition: color 200ms ease; }
-
-@media (hover: hover) {
-  #sprite-widget .sprite-pill .pill-text { color: var(--sw-muted); }
-  #sprite-widget .sprite-pill:hover .pill-text { color: var(--sw-ink); }
-}
-
-#sprite-widget .sprite-pill:focus-visible .pill-text { color: var(--sw-ink); }
-
 /* Hovering Sprite himself (on the pill, on the panel header or beside the
    replies) makes him hop: crouch, spring up, land with a squash and settle.
    sprite.js adds a wave on the same hover. */
@@ -465,29 +498,27 @@
   80% { transform: translateY(-3%) scale(0.99, 1.01); }
 }
 
+/* On small screens he rests on a round stand. The label is only hidden from
+   view: it is still the button's accessible name. */
 @media (max-width: 768px) {
   #sprite-widget .sprite-pill {
-    height: 50px;
-    padding: 8px 18px 8px 8px;
-    gap: 14px;
+    gap: 0;
+    padding: 0;
+    width: var(--pill);
+    justify-content: center;
   }
-  #sprite-widget .sprite-pill .sprite-character { width: 48px; height: 58px; }
-  #sprite-widget .sprite-pill .pill-text { font-size: 13px; }
+  #sprite-widget .sprite-pill .sprite-character { width: 48px; height: 58px; margin: 0 0 8px; flex: none; }
+  #sprite-widget .sprite-pill .pill-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 @media (max-width: 480px) {
-  #sprite-widget .sprite-pill {
-    height: 46px;
-    padding: 7px 16px 7px 7px;
-    gap: 12px;
-  }
   #sprite-widget .sprite-pill .sprite-character { width: 44px; height: 53px; }
-  #sprite-widget .sprite-pill .pill-text { font-size: 12px; }
-}
-
-@keyframes spriteFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
 }
 
 /* ─────────────────────────────────────────────
@@ -495,84 +526,130 @@
    ───────────────────────────────────────────── */
 
 #sprite-widget .sprite-panel {
+  --fold-x: 1;
+  --fold-y: 1;
   position: absolute;
-  right: 0;
-  bottom: 0;
+  right: calc(-1 * var(--over));
+  bottom: calc(-1 * var(--over));
   width: 457px;
   height: 664px;
-  max-width: calc(100vw - 24px);
-  max-height: calc(100vh - 48px);
-  max-height: calc(100dvh - 48px);
+  max-width: calc(100vw - 2 * (var(--sprite-origin) - var(--panel-r)));
+  max-height: calc(100vh - 2 * (var(--sprite-origin) - var(--panel-r)));
+  max-height: calc(100dvh - 2 * (var(--sprite-origin) - var(--panel-r)));
+  container-type: size;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: var(--sw-panel);
   border: 1px solid var(--sw-border);
-  border-radius: var(--sw-panel-radius);
-  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.62);
-  /* The panel grows out of the pill and shrinks back into it. Closed, it is
-     clipped to the pill's own rectangle; sprite.js measures the pill and
-     sets --sw-from before each open and close, so the morph starts wherever
-     the pill actually is. The fallback matches the desktop pill. */
-  --sw-panel-radius: 33px;
-  --sw-from: inset(calc(100% - 57px) 0 0 calc(100% - 300px) round 28.5px);
-  clip-path: var(--sw-from);
+  border-radius: var(--panel-r);
+  /* The pill unfolds into the window and the window folds back into it. Fully
+     folded, the clip is the pill's own rectangle. */
+  clip-path: inset(
+    calc(var(--fold-y) * (100% - var(--over) - var(--pill)))
+    calc(var(--fold-x) * var(--over))
+    calc(var(--fold-y) * var(--over))
+    calc(var(--fold-x) * (100% - var(--over) - var(--pill-w)))
+    round calc(var(--panel-r) - var(--fold-y) * var(--over)));
+  transform-origin: calc(100% - var(--panel-r)) 100%;
   opacity: 0;
   pointer-events: none;
-  transition:
-    clip-path 300ms cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 90ms linear 230ms;
 }
 
 #sprite-widget .sprite-panel.open {
-  clip-path: inset(0 round var(--sw-panel-radius));
+  --fold-x: 0;
+  --fold-y: 0;
   opacity: 1;
   pointer-events: all;
-  transition:
-    clip-path 460ms cubic-bezier(0.32, 0.72, 0, 1),
-    opacity 80ms linear;
 }
 
-/* Once open, drop the clip so the panel's shadow shows. */
-#sprite-widget .sprite-panel.open.is-settled { clip-path: none; }
+#sprite-widget .sprite-panel > * { opacity: 0; }
+#sprite-widget .sprite-panel.open > *,
+#sprite-widget .sprite-panel > .panel-header { opacity: 1; }
 
-/* The contents fade in once the panel has room, and out first on close. */
-#sprite-widget .sprite-panel > * {
-  opacity: 0;
-  transition: opacity 120ms linear;
+/* Sprite rides the rising edge up from the pill: the header moves him up, its
+   bar moves him across. */
+#sprite-widget .panel-header {
+  translate: 0 calc(var(--fold-y) * (100cqh - var(--over) - var(--bar-gap) - var(--bar) + var(--sprite-y)));
+}
+#sprite-widget .panel-header__bar {
+  translate: calc(var(--fold-x) * (100cqw - var(--over) - var(--pill-w) - var(--bar-gap) + var(--sprite-x))) 0;
+}
+#sprite-widget .sprite-panel:not(.open) :is(.sprite-name, .sprite-status, .panel-actions) { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.sprite-reduce-motion) #sprite-widget {
+    --rise: linear(0, 0.028, 0.097, 0.19, 0.296, 0.403, 0.507, 0.603, 0.688, 0.762, 0.824, 0.875, 0.916, 0.948, 0.973, 0.991, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+    --drop: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* Folding: it drops, then narrows. */
+  html:not(.sprite-reduce-motion) #sprite-widget .sprite-panel {
+    transition: --fold-y 380ms var(--drop), --fold-x 330ms 50ms var(--drop), opacity 120ms 250ms linear;
+  }
+  #sprite-widget .sprite-panel :is(.sprite-name, .sprite-status, .panel-actions) { transition: opacity 90ms linear; }
+  #sprite-widget .sprite-panel > :is(.chat-viewport, .quick-chips, .composer) {
+    translate: 0 10px;
+    transition: opacity 100ms linear, translate 260ms var(--drop);
+  }
+
+  /* Unfolding: width leads on a bezier, height follows on a spring that gives
+     a little. */
+  html:not(.sprite-reduce-motion) #sprite-widget .sprite-panel.open {
+    animation: spriteGive 640ms linear;
+    transition: --fold-y 640ms var(--rise), --fold-x 420ms var(--sw-out), opacity 70ms linear;
+  }
+  #sprite-widget .sprite-panel.open :is(.sprite-name, .sprite-status, .panel-actions) { transition: opacity 220ms 200ms linear; }
+  #sprite-widget .sprite-panel.open > :is(.chat-viewport, .quick-chips, .composer) {
+    translate: 0 0;
+    transition: opacity 200ms linear var(--in, 60ms), translate 520ms var(--sw-out) var(--in, 60ms);
+  }
+  #sprite-widget .sprite-panel > .chat-viewport { --in: 150ms; }
+  #sprite-widget .sprite-panel > .quick-chips { --in: 220ms; }
+  #sprite-widget .sprite-panel > .composer { translate: 0 0; }
+
+  /* Children that appear as the window opens (the chips) fade in too. */
+  @starting-style {
+    #sprite-widget .sprite-panel.open > :is(.chat-viewport, .quick-chips, .composer) { opacity: 0; }
+  }
 }
 
-#sprite-widget .sprite-panel.open > * {
-  opacity: 1;
-  transition: opacity 220ms linear 140ms;
-}
-
-/* Children that appear as the panel opens (the chips) fade in too. */
-@starting-style {
-  #sprite-widget .sprite-panel.open > * { opacity: 0; }
+/* The spring's overshoot, as stretch: taller and a touch narrower, then still. */
+@keyframes spriteGive {
+  0%, 46.88%, 100% { transform: none; }
+  50% { transform: scale(calc(1 - 0.0012 * var(--give)), calc(1 + 0.0031 * var(--give))); }
+  56.25% { transform: scale(calc(1 - 0.0058 * var(--give)), calc(1 + 0.0153 * var(--give))); }
+  62.5% { transform: scale(calc(1 - 0.0070 * var(--give)), calc(1 + 0.0183 * var(--give))); }
+  68.75% { transform: scale(calc(1 - 0.0063 * var(--give)), calc(1 + 0.0166 * var(--give))); }
+  75% { transform: scale(calc(1 - 0.0049 * var(--give)), calc(1 + 0.0129 * var(--give))); }
+  81.25% { transform: scale(calc(1 - 0.0034 * var(--give)), calc(1 + 0.0090 * var(--give))); }
+  87.5% { transform: scale(calc(1 - 0.0022 * var(--give)), calc(1 + 0.0057 * var(--give))); }
+  93.75% { transform: scale(calc(1 - 0.0012 * var(--give)), calc(1 + 0.0032 * var(--give))); }
 }
 
 #sprite-widget .panel-header {
+  position: relative;
+  z-index: 4;
   flex-shrink: 0;
-  padding: 16px 16px 0;
+  padding: var(--bar-gap) var(--bar-gap) 0;
 }
 
 #sprite-widget .panel-header__bar {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 57px;
+  height: var(--bar);
   padding: 0 9px 0 10px;
   background: var(--sw-bar);
-  border-radius: 28.5px;
+  border-radius: calc(var(--bar) / 2);
 }
 
 /* Sprite stands on the header bar with his head above its top edge, as on
    the launcher. The panel's top padding leaves room for him; his accent marks
    would rise past the panel edge, so the guide beside the replies shows them. */
 #sprite-widget .panel-avatar {
-  width: 58px;
-  height: 70px;
+  width: 52.2px;
+  height: 63px;
   flex-shrink: 0;
   align-self: flex-end;
   margin: 0 2px 2px -2px;
@@ -898,27 +975,23 @@
 
 #sprite-widget .composer {
   flex-shrink: 0;
-  padding: 8px 16px 16px;
+  padding: 8px var(--bar-gap) var(--bar-gap);
 }
 
 #sprite-widget .composer-shell {
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  min-height: 57px;
+  min-height: var(--bar);
   padding: 9px 11px 9px 20px;
   background: var(--sw-bar);
   border: 1px solid var(--sw-border);
-  border-radius: 28.5px;
-  transition: border-color 160ms ease, border-radius 200ms ease;
+  border-radius: calc(var(--bar) / 2);
+  transition: border-color 160ms ease;
 }
 
 #sprite-widget .composer-shell:focus-within {
   border-color: rgba(255, 255, 255, 0.38);
-}
-
-#sprite-widget .composer-shell.is-typing {
-  border-radius: 20px;
 }
 
 #sprite-widget .chat-input {
@@ -980,32 +1053,17 @@
    ───────────────────────────────────────────── */
 
 @media (max-width: 768px) {
-  #sprite-widget .sprite-panel {
-    width: 420px;
-    height: 620px;
-    max-height: calc(100vh - 32px);
-    max-height: calc(100dvh - 32px);
-  }
+  #sprite-widget .sprite-panel { width: 420px; height: 620px; }
+  #sprite-widget .panel-avatar { width: 45px; height: 54px; }
+  #sprite-widget .composer-shell { padding-block: 5px; }
+  #sprite-widget .chat-input { padding-block: 5px; }
 }
 
+/* Full size here: the window's max sizes keep an even margin. */
 @media (max-width: 480px) {
-  #sprite-widget .sprite-panel {
-    width: calc(100vw - 24px);
-    height: calc(100vh - 24px);
-    height: calc(100dvh - 24px);
-    max-width: none;
-    max-height: none;
-    --sw-panel-radius: 24px;
-  }
-
-  #sprite-widget .panel-header { padding: 12px 12px 0; }
-  #sprite-widget .panel-header__bar {
-    height: 52px;
-    padding: 0 7px 0 8px;
-    gap: 8px;
-    border-radius: 26px;
-  }
-  #sprite-widget .panel-avatar { width: 50px; height: 60px; margin-right: 4px; }
+  #sprite-widget .sprite-panel { width: 100vw; height: 100vh; height: 100dvh; }
+  #sprite-widget .panel-header__bar { padding: 0 7px 0 8px; gap: 8px; }
+  #sprite-widget .panel-avatar { margin-right: 4px; }
   #sprite-widget .sprite-name { font-size: 16.1px; }
   #sprite-widget .panel-icon { width: 32px; height: 32px; }
   #sprite-widget .chat-area { padding: 20px 12px 12px; gap: 14px; }
@@ -1017,7 +1075,6 @@
   #sprite-widget .sprite-guide { width: 34px; }
   #sprite-widget .sprite-guide { height: 41px; }
   #sprite-widget .chat-msg.sprite { gap: 6px; }
-  #sprite-widget .composer { padding: 6px 12px 12px; }
   #sprite-widget .composer-shell { padding-left: 17px; }
   #sprite-widget .quick-chips { padding: 0 12px 6px; }
 }
@@ -1028,7 +1085,7 @@
 }
 
 @media (max-height: 500px) {
-  #sprite-widget .sprite-panel { height: calc(100vh - 20px); max-height: calc(100vh - 20px); }
+  #sprite-widget .sprite-panel { height: 100vh; height: 100dvh; }
   #sprite-widget .chat-area { padding-top: 12px; }
 }
 
