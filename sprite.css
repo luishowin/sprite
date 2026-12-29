@@ -7,6 +7,15 @@
    #sprite-widget so it cannot leak into the host page.
    ═══════════════════════════════════════════════ */
 
+/* Sprite's name in the header bar. Only the letters of "Sprite", built in so
+   the widget never asks a font host for anything. Oi is under the SIL Open
+   Font License: demo/fonts/OFL-oi.txt. */
+@font-face {
+  font-family: 'Sprite Oi';
+  src: url(data:font/woff2;base64,d09GMgABAAAAAAcAAA8AAAAADAAAAAaoAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbgW4cgWwGYABkEQgKi1CJVgsUAAE2AiQDJAQgBYMWByAMBxvsCcjEANpWs0HbgVnIweGlkRgJRiFlJKAXhf8NF2X1fVVvfHTjv793WpIb4nGgyYtH2CUsQVkO7PsfU4011VgKO4ysqnB7uSls44urrPC6lur0uUBgwIRfmaxoLwyDAOCFaYwEMWLR6SmAFBXohLCkrLoZCuMB2zDTWm3mIe2wwTF6hMMwMoxkx8iwgkVA+7o/IVp4PESANA3YHfAZMttG4fOfARxqNCQQA4iRABIkqkMGB6GDEIJg5ZcSRT0/nra/j+0uz09i8M8GSFyYKsC5C9Ki0wEVlYKG6k/iRYgGDxpshj5MNZemaIoyaco3xT8rKGwvlaOouLFZjgJtYbsciubCZjnSmxu1csQTIOmLmgqSxLjJWgdh44BgeMw4jO0nUlAmJUs5eQBRkmykk9iMAF47pwiCWWiEc52mvYnT5OpIF9mqaC+HEN1QEJtQOdnaGS5cUVmiLcKjkMNBZ/9P4gh6kvhfDuIDiJmOvJf8k+VVQlWw4iDScdHQqE/4wU91uhxNMGMA47DB0dhVwiOeLz03e1Y8i54Zz3nPOXIWtoMECI8Hvpwk8QBgHCJ+xAa5Qqaj0c5udp5+NEJk0Sl0SEEMrdFsp9W5PbOr02uhrJvl3fqZFedyEOfiGFebi5jmZW4WTsboejhi8ZbQmatSrn6di3+GL11eDpu/Ec6FBTgf1F39tNT1ZOLs6lro3A3E9PUhs6troVc9JXM/k7LgDHLNRy0vBM+sLPfJCGnr7GouNm43L3vLiIvTLW+EM0wZx+ndLKvJuJ9TPc9xxDRf9Mta1rgYnudlLNv8NMcVpN7HbnuOrVCFYQwuh29g4bz1RUbq4lRSyAi+xckw7TJCmra4yW1Fzt1wBzF9+/Uhi5s8HzkzE7zOsuV3+yHO38J523XBCxvMetjVHCd1MczS4quUkfMXlYscHzt3A09MczdfHbLK8ZFXsU/J3Lz6/K3r4WvlxXiYy069jtWw0wbHR17zxBj20bvYYfvGW5eDbynMjoZeus5qVnS3ocHF6VZ5Xi/9WOQNrzwRexfL8+qFlXDZAsuE9UKmv4Z3s0kzG4T98zC+cfnKHJXKihsWMY/rLcjflq0qM+P6BSzghuamh1Z13fW9ls6aOn1f/RPI2iej/K7e98rek+r4ZlHLAVgSPb19Zh/vj/mgWOY2AfFGTMQTfgWKQI1dlJCU1Ls9fpuW+DUihvE7qtFJnwwi/rpIE5h/iz1KHXV7s1KZrSqz4MbFhetgzVfmqFQWXD+PRdyAvtiTrhJC/+SpmwfJE8LTPnXkspdePRJsSM5QRtQmHo5rVOc0FVQUOmZLnMcuLSO6WUnhhXL0kJVUsk85ebWXztkaoE06FNJRl5yjKlcn1+1s2m7oyh71xltxWy+291y332W55q3qG53PbrP310SJd1kj9QWdpFFRlZf6huQbyVjP3Eu1j9+QV5CHH+2rKK01fnZfQlZm79PnnUdRKSmeWf/59C5NqynJ9VN9dm5tXlpydYei9ojt8EFNQHeALisj4VnWWIvSVfvtrUIrrczto1uE+NG+itJa42f3JWRl9j59Po6Vz/g798B/vkQ0LlRnG8kOQcKNwjZB++m7Xgoq3VMka8jI6T0tbBe3PfhLkUAh3L2PNLx06T2Kp/dWTyh0YwsdtddN3jXz/FxhV0xp/qNNrxTnrxNa5bqqS4XTa2I9pT9sbtyZXzF3Ojz/2aRw93CPF9uJwxm+5U02ZZ1l38TBqSsudVTqylAYLUqvvM5UR5St2kmzcIJWaqckWI6bWasNrdlEk2QAewu1VClVpj0v1g8pLZQDY/RW46T/24VUOVnbEYjXonGjfq+4olBsTZwX1qdlBrTl1Ot3X5EAAACRtk6MFh0W9fju/E1MUV+q8h8P+P57OfaTwuAtz8H/Bd6f0ZNgYap1pH1nSp7w/sFz8O/PvT8LWNzeLKH2Q0xdDSH1CKRkA8SzAvUBSLGVARHeLXhUgiWI8U7vsbBl+jUuhiWp++mkmzqMOx/oj+StECR8sCkopGO/oBEEkxAgAlVCiCCofD7j5wD9cMCBcdhRgBzkYAw1M0ZhwfgoHBjGAIzCc+wwIxtjsMGKOgwgC43sNVZMYhgG2KCDGTbYMRA0KIcS2cjdwdGYfMHw2ztQiRJoUYQdWa54gZGLK+g7wBMDsFb+OjkUyEUeNJCjGf1MygvsrYcNYxgEG10GCzEJB/qbULNDjlTOA8JzJtGHbBgxhhHkYAhjsDMUF3PADmTFaX2qfXaQZxkKbPvvJTyX3kqfAAAAAA==) format('woff2');
+  font-display: swap;
+}
+
 /* ─────────────────────────────────────────────
    Face
    ───────────────────────────────────────────── */
@@ -389,6 +398,7 @@
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.34);
   cursor: pointer;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
   opacity: 0;
   transform: translateY(26px) scale(0.86);
   pointer-events: none;
@@ -528,14 +538,18 @@
 #sprite-widget .sprite-panel {
   --fold-x: 1;
   --fold-y: 1;
-  position: absolute;
-  right: calc(-1 * var(--over));
-  bottom: calc(-1 * var(--over));
+  /* Fixed, and sized in percent against the same box that positions it. dvh
+     can disagree with that box under mobile toolbars, and both dvh and vw come
+     out wrong on a page that uses CSS zoom. sprite.js sets the two keyboard
+     insets, so the message box stays above an on-screen keyboard. */
+  --gap: calc(var(--sprite-origin) - var(--panel-r));
+  position: fixed;
+  right: var(--gap);
+  bottom: calc(var(--gap) + var(--sprite-kb-bottom, 0px));
   width: 457px;
   height: 664px;
-  max-width: calc(100vw - 2 * (var(--sprite-origin) - var(--panel-r)));
-  max-height: calc(100vh - 2 * (var(--sprite-origin) - var(--panel-r)));
-  max-height: calc(100dvh - 2 * (var(--sprite-origin) - var(--panel-r)));
+  max-width: calc(100% - 2 * var(--gap));
+  max-height: calc(100% - 2 * var(--gap) - var(--sprite-kb-top, 0px) - var(--sprite-kb-bottom, 0px));
   container-type: size;
   display: flex;
   flex-direction: column;
@@ -658,7 +672,7 @@
 #sprite-widget .panel-avatar .sprite-accent { display: none; }
 
 #sprite-widget .sprite-name {
-  font-family: 'Oi', var(--sw-mono);
+  font-family: 'Sprite Oi', 'Oi', var(--sw-mono);
   font-size: 17.25px;
   font-weight: 400;
   line-height: 1;
@@ -1062,7 +1076,7 @@
 
 /* Full size here: the window's max sizes keep an even margin. */
 @media (max-width: 480px) {
-  #sprite-widget .sprite-panel { width: 100vw; height: 100vh; height: 100dvh; }
+  #sprite-widget .sprite-panel { width: 100%; height: 100%; }
   #sprite-widget .panel-header__bar { padding: 0 7px 0 8px; gap: 8px; }
   #sprite-widget .panel-avatar { margin-right: 4px; }
   #sprite-widget .sprite-name { font-size: 16.1px; }
@@ -1082,11 +1096,11 @@
 
 /* Inputs under 16px trigger iOS Safari's focus auto-zoom. */
 @media (pointer: coarse), (max-width: 480px) {
-  #sprite-widget .chat-input { font-size: 16px; }
+  #sprite-widget .chat-input { font-size: calc(16px / var(--site-zoom, 1)); }
 }
 
 @media (max-height: 500px) {
-  #sprite-widget .sprite-panel { height: 100vh; height: 100dvh; }
+  #sprite-widget .sprite-panel { height: 100%; }
   #sprite-widget .chat-area { padding-top: 12px; }
 }
 

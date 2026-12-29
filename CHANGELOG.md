@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The window stays above a phone's on-screen keyboard, fits pages that use CSS
+  zoom, and no longer scrolls the page when it takes focus. These came from
+  the copy on bebendesign.com. The window is now `position: fixed`, so a site
+  that places it with its own `right` and `bottom` should use `--sprite-origin`.
+- Sprite's name font is built into `sprite.css`. The widget no longer loads
+  anything from Google Fonts.
+- `tools/sync-to-site.sh` changes only Sprite's version, not the site's others.
 - When the live AI cannot be reached, for example when its credits run out,
   Sprite says once that his reasoning is limited, turns his status dot amber
   and answers from the script. He returns to the AI by himself when it answers

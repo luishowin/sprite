@@ -146,7 +146,7 @@ pose:
 | `waving` | Hi there. I'm Sprite. |
 | `presenting` | I'm the first friendly face you'll meet here. I answer questions, explain how things work and help you find what you came for. |
 | `directions` | You don't need the right words. Tell me what you're trying to do, and I'll point you the right way. |
-| `welcoming` | And if something needs a real person, I'll show you exactly how to reach one. So, where shall we start? |
+| `welcoming` | And if something needs a real person, I'll show you exactly how to reach one. So, where would you like to start? |
 
 Each beat shows the typing dots for a pause sized to the line. Typing or
 picking a chip drops the rest of the script; closing the panel posts it at

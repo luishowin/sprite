@@ -1006,7 +1006,7 @@ const SpriteChat = (() => {
     { emotion: 'waving', text: "Hi there. I'm Sprite." },
     { emotion: 'presenting', text: "I'm the first friendly face you'll meet here. I answer questions, explain how things work and help you find what you came for." },
     { emotion: 'directions', text: "You don't need the right words. Tell me what you're trying to do, and I'll point you the right way." },
-    { emotion: 'welcoming', text: "And if something needs a real person, I'll show you exactly how to reach one. So, where shall we start?" },
+    { emotion: 'welcoming', text: "And if something needs a real person, I'll show you exactly how to reach one. So, where would you like to start?" },
   ];
 
   let introTimers = [];
@@ -1070,21 +1070,8 @@ const SpriteChat = (() => {
       '</div>' +
     '</div>';
 
-  // Sprite's name in the header bar is set in Oi. Load it once, unless the
-  // host page already links it.
-  var NAME_FONT_URL = 'https://fonts.googleapis.com/css2?family=Oi&display=swap';
-
-  function loadNameFont() {
-    if (document.querySelector('link[href*="family=Oi"]')) return;
-    var link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = NAME_FONT_URL;
-    document.head.appendChild(link);
-  }
-
   function injectWidget() {
     if (document.getElementById('sprite-widget')) return;
-    loadNameFont();
     var root = document.createElement('div');
     root.id = 'sprite-widget';
     root.innerHTML = WIDGET_HTML;
@@ -1182,7 +1169,7 @@ const SpriteChat = (() => {
       patterns: [/\b(contact|reach|hire|get in touch|enquir(y|e)|inquir(y|e)|quote|start( a)?( new)? project)\b/i],
       weight: 1.2,
       responses: [
-        { text: 'Tell us about it on the ' + go('contact', 'Contact page') + ', or write to ' + EMAIL + '. A short description is enough to start.', emotion: 'pointing' },
+        { text: 'Describe it on the ' + go('contact', 'Contact page') + ', or write to ' + EMAIL + '. A short description is enough to start.', emotion: 'pointing' },
       ],
     },
     studio: {
@@ -1194,7 +1181,7 @@ const SpriteChat = (() => {
     founder: {
       patterns: [/\b(who (runs|owns|founded|started|is behind|makes)|founder|owner|luis|your team|the team)\b/i],
       responses: [
-        { text: 'Luis Howin Maina founded the studio and leads the work, bringing in specialists when a project needs them. ' + go('about', 'About') + ' has the story.', emotion: 'presenting' },
+        { text: 'Luis Howin Maina founded Beben Design and leads the work, bringing in specialists when a project needs them. ' + go('about', 'About') + ' has the story.', emotion: 'presenting' },
       ],
     },
     services: {
@@ -1225,7 +1212,7 @@ const SpriteChat = (() => {
       patterns: [/\b(systems?|inventory|stock|bookings?|reservations?|crm|customer records?|dashboards?|automat(e|ion)|spreadsheets?|custom (tool|software)s?)\b/i],
       weight: 1.2,
       responses: [
-        { text: 'The studio builds tools for bookings, stock, customer records, dashboards and repeat admin. Each one is quoted individually. Start with ' + go('systems', 'Business systems') + '.', emotion: 'presenting', chips: ['Start a project'] },
+        { text: 'Beben Design builds tools for bookings, stock, customer records, dashboards and repeat admin. Each one is quoted individually. Start with ' + go('systems', 'Business systems') + '.', emotion: 'presenting', chips: ['Start a project'] },
       ],
     },
     developers: {
@@ -1283,7 +1270,7 @@ const SpriteChat = (() => {
     shop: {
       patterns: [/\b(shop|store|waitlist|templates?|ui kits?)\b/i],
       responses: [
-        { text: 'The studio shop has closed. If you want something made for you, ' + go('services', 'Services') + ' is the place to look.', emotion: 'understanding', chips: ['Services', 'Start a project'] },
+        { text: 'The shop has closed. If you want something made for you, ' + go('services', 'Services') + ' is the place to look.', emotion: 'understanding', chips: ['Services', 'Start a project'] },
       ],
     },
     faq: {
@@ -1295,7 +1282,7 @@ const SpriteChat = (() => {
     location: {
       patterns: [/\b(nairobi|kenya|location|address|where are you|based|africa|remote(ly)?)\b/i],
       responses: [
-        { text: 'The studio is based in Westlands, Nairobi, and works with businesses across Kenya and remotely.', emotion: 'location', chips: ['Start a project'] },
+        { text: 'Beben Design is based in Westlands, Nairobi, and works with businesses across Kenya and remotely.', emotion: 'location', chips: ['Start a project'] },
       ],
     },
     privacy: {
@@ -1404,6 +1391,7 @@ const SpriteChat = (() => {
     rotatePillText();
     initPillHover();
     initPillMeasure();
+    initKeyboard();
     initAskPrompt();
     initScrollTrigger();
     autoGrow();
@@ -1413,8 +1401,8 @@ const SpriteChat = (() => {
   /* ── Scroll Trigger ── */
 
   function initScrollTrigger() {
-    var triggerSection = document.getElementById('services') || document.querySelector('.section--soft');
-    if (!triggerSection) { revealPill(); return; }
+    var triggerSection = document.getElementById('services') || document.querySelector('.section--soft, .site-band--soft');
+    if (!triggerSection || !window.IntersectionObserver) { revealPill(); return; }
     var observer = new IntersectionObserver(function (entries) {
       for (var i = 0; i < entries.length; i++) {
         if (entries[i].isIntersecting && !pillRevealed) {
@@ -1422,7 +1410,7 @@ const SpriteChat = (() => {
           observer.disconnect();
         }
       }
-    }, { threshold: 0.3 });
+    });
     observer.observe(triggerSection);
   }
 
@@ -1491,6 +1479,29 @@ const SpriteChat = (() => {
     if (root && pill && pill.offsetWidth) root.style.setProperty('--pill-w', pill.offsetWidth + 'px');
   }
 
+  /* A phone's keyboard shrinks the visual viewport but not the box fixed
+     elements are laid out in. While the chat is open, lift the window by the
+     keyboard's height. Small differences are browser toolbars: ignore them.
+     Under CSS zoom the viewport is in screen pixels and the widget is not. */
+  function syncKeyboard() {
+    var root = document.getElementById('sprite-widget');
+    var vv = window.visualViewport;
+    if (!root || !vv) return;
+    var up = isOpen && window.innerHeight - vv.height > 150 && vv.scale < 1.01;
+    var zoom = root.offsetWidth ? root.getBoundingClientRect().width / root.offsetWidth : 1;
+    var set = function (side, n) {
+      root.style.setProperty('--sprite-kb-' + side, (up ? Math.max(0, n) / (zoom || 1) : 0).toFixed(1) + 'px');
+    };
+    set('top', vv.offsetTop);
+    set('bottom', window.innerHeight - vv.height - vv.offsetTop);
+  }
+
+  function initKeyboard() {
+    if (!window.visualViewport) return;
+    window.visualViewport.addEventListener('resize', syncKeyboard);
+    window.visualViewport.addEventListener('scroll', syncKeyboard);
+  }
+
   function initPillMeasure() {
     measurePill();
     window.addEventListener('resize', measurePill);
@@ -1510,7 +1521,9 @@ const SpriteChat = (() => {
   }
 
   function open() {
+    if (isOpen) return;
     isOpen = true;
+    syncKeyboard();
     SpriteEmotion.hold('panel');
     SpriteEmotion.wake();
     clearTimeout(foldTimer);
@@ -1551,7 +1564,7 @@ const SpriteChat = (() => {
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       setTimeout(function () {
         var input = document.getElementById('chatInput');
-        if (input) input.focus();
+        if (input && isOpen) input.focus({ preventScroll: true });
       }, 350);
     }
 
@@ -1559,10 +1572,12 @@ const SpriteChat = (() => {
   }
 
   function close() {
+    if (!isOpen) return;
     /* Closing mid-introduction posts the rest at once, so the next open
        shows the whole script rather than half of it. */
     if (introQueue) finishIntro(true);
     isOpen = false;
+    syncKeyboard();
     var panel = document.getElementById('spritePanel');
     var restoreFocus = Boolean(panel && panel.contains(document.activeElement));
     var launcher = document.getElementById('spritePill');
@@ -1576,7 +1591,7 @@ const SpriteChat = (() => {
       if (!launcher || isOpen) return;
       launcher.classList.remove('is-behind');
       launcher.classList.add('visible');
-      if (restoreFocus || document.activeElement === document.body) launcher.focus();
+      if (restoreFocus || document.activeElement === document.body) launcher.focus({ preventScroll: true });
     }, 220);
   }
 
@@ -1754,7 +1769,7 @@ const SpriteChat = (() => {
         (external ? ' target="_blank" rel="noopener"' : '') + '>' + label + '</a>';
     });
 
-    text = text.replace(/(^|\s)(\/(?:services|systems|developers|about|contact|labs|terms|privacy|credits|sprite|codex|games|essential-watch|rev-log|qr-code-generator|exif-stripper|checksum-verifier|text-diff|contrast-grid|dither-machine|character-counter|(?:work|journal)(?:\/[a-z0-9-]+)?)\/)(?=[\s.,!?)]|$)/g,
+    text = text.replace(/(^|\s)(\/(?:services|systems|developers|about|contact|labs|terms|privacy|credits|sprite|codex|beben-arcade|kilimo-pal|games|essential-watch|rev-log|qr-code-generator|exif-stripper|checksum-verifier|text-diff|contrast-grid|dither-machine|character-counter|(?:work|journal)(?:\/[a-z0-9-]+)?)\/)(?=[\s.,!?)]|$)/g,
       '$1<a class="nav-link-inline" href="$2">$2</a>');
 
     text = text.replace(/(^|\s)(https:\/\/wa\.me\/\d+)(?=[\s.,!?)]|$)/g,
@@ -2024,6 +2039,7 @@ const SpriteChat = (() => {
     input.style.height = 'auto';
     var next = Math.min(Math.max(input.scrollHeight, 36), 160);
     input.style.height = next + 'px';
+    input.style.overflowY = input.scrollHeight > 160 ? 'auto' : 'hidden';
     var typing = Boolean(input.value.trim());
     shell.classList.toggle('is-typing', typing);
     requestAnimationFrame(updateChatFade);
